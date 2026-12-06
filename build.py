@@ -44,6 +44,42 @@ def plain(v):
     if isinstance(v, list): return ''.join(plain(x) for x in v)
     return ''
 
+def strip_repeated_byline(blocks, author, has_page_date):
+    # The note page owns its byline. Keep the Markdown untouched for standalone readers.
+    month = r'(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)'
+    date = rf'(?:\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,2}} {month} \d{{4}}|{month}(?: \d{{1,2}},)? \d{{4}})(?: \(UTC\))?'
+    author_line = re.compile(rf'(?:Author:\s*)?{re.escape(author)}\.?(?:\s*(?:·|\|)\s*{date})?', re.I)
+    date_line = re.compile(rf'(?:(?:Date|Updated):\s*)?{date}\.?', re.I)
+    blocks = list(blocks)
+    if not blocks or blocks[0].get('t') != 'Para':
+        return blocks
+    lines, separators = [[]], []
+    for item in blocks[0]['c']:
+        if item.get('t') in ('SoftBreak', 'LineBreak'):
+            separators.append(item)
+            lines.append([])
+        else:
+            lines[-1].append(item)
+    first = plain(lines[0]).strip()
+    if not author_line.fullmatch(first):
+        return blocks
+    # If the page has no date, preserve a joined standalone author-and-date line.
+    if not has_page_date and ('·' in first or '|' in first):
+        return blocks
+    i = 1
+    if has_page_date and i < len(lines) and date_line.fullmatch(plain(lines[i]).strip()):
+        i += 1
+    if i < len(lines):
+        rest = list(lines[i])
+        for j in range(i + 1, len(lines)):
+            rest.extend([separators[j-1], *lines[j]])
+        blocks[0] = {'t': 'Para', 'c': rest}
+    else:
+        blocks.pop(0)
+        if has_page_date and blocks and blocks[0].get('t') == 'Para' and date_line.fullmatch(plain(blocks[0]).strip()):
+            blocks.pop(0)
+    return blocks
+
 def is_ai_usage_heading(block):
     return (block.get('t') == 'Header'
             and re.sub(r'[^a-z]+', ' ', plain(block).casefold()).strip()
@@ -298,6 +334,7 @@ def build(source, output, base, sha, math=True):
         if e['proof']:
             content=ast((source/folder/e['proof']).read_text(encoding='utf-8'))
             if content['blocks'] and content['blocks'][0]['t']=='Header': content['blocks'].pop(0)
+            content['blocks']=strip_repeated_byline(content['blocks'], AUTHOR, bool(e['date']))
             content['blocks']=keep_ai_usage(content['blocks'], keep_one=True)
         proof_has_ai = bool(content and any(is_ai_usage_heading(x) for x in content['blocks']))
         e['pkg']['blocks']=keep_ai_usage(e['pkg']['blocks'], keep_one=not proof_has_ai)
@@ -309,7 +346,7 @@ def build(source, output, base, sha, math=True):
             lean_html = '<div id="lean-formalization"><h3>Lean formalization</h3>' + ''.join(
                 md(f'**{label}.** {plan[key]}', folder+'/README.md')
                 for key, label in labels if key in plan) + '</div>'
-        proof=(f'<section id="proof" class="prose"><h2>Proof and references</h2>'
+        proof=(f'<section id="proof" class="prose"><h2>Proof</h2>'
                f'{rendered(content,folder+"/"+e["proof"],"proof-")}</section>' if content else '')
         status=(f'<section class="scope" aria-label="Scope from the catalogue">{e["status_html"]}</section>'
                 if e['status_html'] and not e['support'] else '')
