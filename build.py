@@ -316,7 +316,8 @@ def build(source, output, base, sha, math=True):
     areas=defaultdict(list)
     for e in entries:
         e['tt']=title_html(e)
-        e['summary_html']=md(e['summary'])
+        # Cards show the result without the original question; omit detached yes/no prefixes.
+        e['summary_html']=md(re.sub(r'^(?:Yes|No)\.\s+(?=\S)', '', e['summary']))
         e['status_html']=md(e['status'])
         e['problem_html']=md(e['problem'])
         e['problem_plain']=plain(ast(e['problem'])['blocks']) if e['problem'] else ''
