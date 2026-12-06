@@ -2,6 +2,7 @@
 """Build a static scholarly catalogue from a checked-out public upstream repository."""
 import argparse, html, json, os, posixpath, re, shutil, subprocess
 from collections import defaultdict
+from datetime import date as calendar_date
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
@@ -336,6 +337,10 @@ def build(source, output, base, sha, math=True):
         pdfurl = overview_url+pdfname
         meta = f'<meta name="citation_title" content="{ESC(overview["title"])}">'
         meta += ''.join(f'<meta name="citation_author" content="{ESC(name)}">' for name in overview['authors'])
+        def date_markup(value):
+            d = calendar_date.fromisoformat(value)
+            label = f"{d.day} {d.strftime('%B')} {d.year}"
+            return f'<time datetime="{ESC(value)}">{ESC(label)}</time>'
         publication_date = overview['first_published'].replace('-','/')
         meta += f'<meta name="citation_publication_date" content="{publication_date}">'
         meta += f'<meta name="citation_pdf_url" content="{ESC(pdfurl)}">'
@@ -349,8 +354,8 @@ def build(source, output, base, sha, math=True):
             '<p class="eyebrow">Research overview</p>'
             f'<h1>{ESC(overview["title"])}</h1>'
             f'<p class="byline">{ESC(COLLECTION_AUTHORS)}</p>'
-            f'<p class="byline">First edition on {ESC(overview["first_published"])} · '
-            f'Revised on {ESC(overview["current_version"])}</p>'
+            f'<p class="byline">First edition on {date_markup(overview["first_published"])} · '
+            f'Revised on {date_markup(overview["current_version"])}</p>'
             f'<section class="prose" aria-labelledby="abstract-title"><h2 id="abstract-title">Abstract</h2>'
             f'<p>{ESC(overview["abstract"])}</p></section>'
             '<nav class="actions" aria-label="Overview resources">'
