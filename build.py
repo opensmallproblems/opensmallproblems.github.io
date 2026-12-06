@@ -208,7 +208,21 @@ def read_catalogue(md):
         raise ValueError('No advertised results found or duplicate permanent slug.')
     return result
 
-def catalogue_publications(source, sha, entries):
+def catalogue_aliases(source, entries):
+    aliases_path = source/'note-aliases.json'
+    if not aliases_path.is_file() or aliases_path.is_symlink():
+        return {}
+    aliases = json.loads(aliases_path.read_text(encoding='utf-8'))
+    if not isinstance(aliases, dict):
+        raise ValueError('Expected a map of old note slugs to catalogue slugs.')
+    slugs = {e['path'].split('/')[-1] for e in entries}
+    for old, new in aliases.items():
+        if (not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', old) or old in slugs
+                or not isinstance(new, str) or new not in slugs):
+            raise ValueError(f'Invalid note alias: {old}')
+    return aliases
+
+def catalogue_publications(source, sha, entries, aliases=None):
     """First listing of each current note on the public upstream main lineage."""
     if not (source/'.git').exists():
         # A detached source archive can be rendered for offline previews.
@@ -219,6 +233,11 @@ def catalogue_publications(source, sha, entries):
         raise ValueError('Publication dates require a full upstream checkout.')
     remaining = {e['path'].rstrip('/') for e in entries}
     publications = {}
+    slugs = {path.rsplit('/', 1)[-1]: path for path in remaining}
+    historical_paths = {}
+    for old, new in (aliases or {}).items():
+        target = slugs[new]
+        historical_paths[target.rsplit('/', 1)[0] + '/' + old] = target
     history = git('log', '--first-parent', '--full-history', '--reverse',
                   '--format=%H%x09%ct', sha, '--', 'README.md')
     for line in history.splitlines():
@@ -229,6 +248,7 @@ def catalogue_publications(source, sha, entries):
                 continue
             for _, url in LINK.findall(row):
                 path = repository_path(url).rstrip('/')
+                path = historical_paths.get(path, path)
                 if path in remaining:
                     publications[path] = datetime.fromtimestamp(int(timestamp), tz=timezone.utc)
                     remaining.remove(path)
@@ -257,9 +277,24 @@ class Check(HTMLParser):
             assert not key.startswith('on'), f'Unsafe event handler {key}'
     handle_startendtag = handle_starttag
 
+def split_replay(blocks):
+    """Keep technical Lean replay separate from the note's reader-first synopsis."""
+    synopsis, replay = [], []
+    level = None
+    for block in blocks:
+        if block['t'] == 'Header':
+            depth, _, label = block['c']
+            if level is not None and depth <= level:
+                level = None
+            if plain(label).strip().casefold() == 'lean replay':
+                level = depth
+        (replay if level is not None else synopsis).append(block)
+    return synopsis, replay
+
 def build(source, output, base, sha, math=True):
     entries = read_catalogue((source/'README.md').read_text(encoding='utf-8'))
-    publications = catalogue_publications(source, sha, entries)
+    aliases = catalogue_aliases(source, entries)
+    publications = catalogue_publications(source, sha, entries, aliases)
     overview_dir = source/'overview'
     overview_meta = overview_dir/'edition.json'
     overview = (json.loads(overview_meta.read_text(encoding='utf-8'))
@@ -461,14 +496,22 @@ def build(source, output, base, sha, math=True):
         proof_has_ai = bool(content and any(is_ai_usage_heading(x) for x in content['blocks']))
         e['pkg']['blocks']=keep_ai_usage(e['pkg']['blocks'], keep_one=not proof_has_ai)
         e['pkg']['blocks'] = [render_package_facts(block) for block in e['pkg']['blocks']]
-        synopsis=rendered(e['pkg'],folder+'/README.md','package-')
+        synopsis_blocks, replay_blocks = split_replay(e['pkg']['blocks'])
+        source_readme = folder+'/README.md'
+        synopsis=rendered(dict(e['pkg'], blocks=synopsis_blocks),source_readme,'package-')
         plan = formalization.get(e['name'])
-        lean_html = ''
+        lean_scope, lean_appendix = '', ''
         if plan:
-            labels = [('hypothesis', 'Open assumption'), ('inputs', 'External inputs to carry into Lean'), ('work', 'Formalization work')]
-            lean_html = '<div id="lean-formalization"><h3>Lean formalization</h3>' + ''.join(
-                md(f'**{label}.** {plan[key]}', folder+'/README.md')
-                for key, label in labels if key in plan) + '</div>'
+            labels = [('hypothesis', 'Open assumption'), ('inputs', 'External inputs to Lean')]
+            lean_scope = ''.join(md(f'**{label}.** {plan[key]}', source_readme)
+                                 for key, label in labels if key in plan)
+        if plan or replay_blocks:
+            lean_scope += '<p><a href="#lean-formalization">Lean details after the proof</a></p>'
+            if replay_blocks:
+                replay_html = rendered(dict(e['pkg'], blocks=replay_blocks),source_readme,'package-')
+            else:
+                replay_html = '<h2>Lean formalization</h2>' + md(plan['work'],source_readme)
+            lean_appendix = '<section class="prose" id="lean-formalization">' + replay_html + '</section>'
         proof=(f'<section id="proof" class="prose"><h2>Proof</h2>'
                f'{rendered(content,folder+"/"+e["proof"],"proof-")}</section>' if content else '')
         status=(f'<section class="scope" aria-label="Scope from the catalogue">{e["status_html"]}</section>'
@@ -483,7 +526,7 @@ def build(source, output, base, sha, math=True):
               '<a href="#citation">How to cite</a></nav>'
               f'{abstract_html}{status}'
               + (f'<section class="prose"><h2>Original problem</h2>{e["problem_html"]}</section>' if e['problem_html'] else '')
-              + f'<section class="prose"><h2>Result and scope</h2>{synopsis}{lean_html}</section>{proof}{citation_section(e)}</article>')
+              + f'<section class="prose"><h2>Result and scope</h2>{synopsis}{lean_scope}</section>{proof}{lean_appendix}{citation_section(e)}</article>')
         save(e['href']+'index.html',page(e['title']+' | OpenSmallProblems',link,body,meta))
         for filename in e['pdfs']:
             data=(source/folder/filename).read_bytes()
@@ -570,23 +613,20 @@ def build(source, output, base, sha, math=True):
     save('style.css',style_bytes)
     save('.nojekyll','')
     save('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {base}sitemap.xml\n')
-    aliases_path = source/'note-aliases.json'
-    if aliases_path.is_file() and not aliases_path.is_symlink():
-        aliases = json.loads(aliases_path.read_text(encoding='utf-8'))
-        if not isinstance(aliases, dict):
-            raise ValueError('Expected a map of old note slugs to catalogue slugs.')
+    if aliases:
+        save('note-redirect.js', "const t=document.querySelector('link[rel=canonical]');"
+            "if(t){const u=new URL(t.href);u.search=location.search;u.hash=location.hash;"
+            "location.replace(u.href);}")
         by_slug = {e['name']: e for e in entries}
         for old, new in aliases.items():
-            if (not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', old) or old in by_slug
-                    or not isinstance(new, str) or new not in by_slug):
-                raise ValueError(f'Invalid note alias: {old}')
             note = by_slug[new]
             target = base+note['href']
             alias_dir = f'notes/{old}/'
             body = ('<h1>Note moved</h1><p>This note is now part of '
                     f'<a href="{ESC(target)}">{ESC(note["title"])}</a>.</p>')
             meta = ('<meta name="robots" content="noindex,follow">'
-                    f'<meta http-equiv="refresh" content="0;url={ESC(target)}">')
+                    f'<meta http-equiv="refresh" content="2;url={ESC(target)}">'
+                    f'<script defer src="{ESC(base)}note-redirect.js"></script>')
             save(alias_dir+'index.html',page('Note moved | OpenSmallProblems',target,body,meta))
             save(alias_dir+'note.pdf',(output/note['href']/note['primary']).read_bytes())
     urls=[base]+([overview_url] if overview else [])+[base+e['href'] for e in entries]
