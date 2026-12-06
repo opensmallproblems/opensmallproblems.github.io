@@ -128,6 +128,18 @@ def build(source, output, base, sha, math=True):
     if overview and (overview['title'] != COLLECTION_TITLE
                      or overview['authors'] != [COLLECTION_AUTHORS]):
         raise ValueError('The overview and collection citation do not identify the same work.')
+    formalization_file = source/'formalization.json'
+    formalization = (json.loads(formalization_file.read_text(encoding='utf-8'))
+                     if formalization_file.is_file() and not formalization_file.is_symlink() else {})
+    if not isinstance(formalization, dict):
+        raise ValueError('Expected a map of note slugs to formalization notes.')
+    slugs = {e['path'].split('/')[-1] for e in entries}
+    for slug, record in formalization.items():
+        if (slug not in slugs or not isinstance(record, dict)
+                or set(record) - {'inputs', 'hypothesis', 'work'}
+                or 'work' not in record
+                or any(not isinstance(value, str) or not value.strip() for value in record.values())):
+            raise ValueError(f'Invalid formalization note for {slug}')
     overview_url = base+'overview/'
     collection_url = overview_url if overview else base
     manifest = {}
@@ -290,6 +302,13 @@ def build(source, output, base, sha, math=True):
         proof_has_ai = bool(content and any(is_ai_usage_heading(x) for x in content['blocks']))
         e['pkg']['blocks']=keep_ai_usage(e['pkg']['blocks'], keep_one=not proof_has_ai)
         synopsis=rendered(e['pkg'],folder+'/README.md','package-')
+        plan = formalization.get(e['name'])
+        lean_html = ''
+        if plan:
+            labels = [('hypothesis', 'Open assumption'), ('inputs', 'External inputs to carry into Lean'), ('work', 'Formalization work')]
+            lean_html = '<div id="lean-formalization"><h3>Lean formalization</h3>' + ''.join(
+                md(f'**{label}.** {plan[key]}', folder+'/README.md')
+                for key, label in labels if key in plan) + '</div>'
         proof=(f'<section id="proof" class="prose"><h2>Proof and references</h2>'
                f'{rendered(content,folder+"/"+e["proof"],"proof-")}</section>' if content else '')
         status=(f'<section class="scope" aria-label="Scope from the catalogue">{e["status_html"]}</section>'
@@ -304,7 +323,7 @@ def build(source, output, base, sha, math=True):
               '<a href="#citation">How to cite</a></nav>'
               f'{status}'
               + (f'<section class="prose"><h2>Original problem</h2>{e["problem_html"]}</section>' if e['problem_html'] else '')
-              + f'<section class="prose"><h2>Result and scope</h2>{synopsis}</section>{proof}{citation_section(e)}</article>')
+              + f'<section class="prose"><h2>Result and scope</h2>{synopsis}{lean_html}</section>{proof}{citation_section(e)}</article>')
         save(e['href']+'index.html',page(e['title']+' | OpenSmallProblems',link,body,meta))
         for filename in e['pdfs']:
             data=(source/folder/filename).read_bytes()
