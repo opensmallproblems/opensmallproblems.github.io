@@ -15,7 +15,7 @@ LINK = re.compile(r'\[([^\]]+)\]\(([^ )]+)\)')
 YEAR = re.compile(r'\b20\d{2}\b')
 AUTHOR = 'Alexey Kravatskiy'
 COLLECTION_TITLE = 'OpenSmallProblems: Automated Mathematical Discovery with OpenAI Dot'
-COLLECTION_AUTHORS = 'Alexey Kravatskiy, Valentin Khrulkov, and Ivan Oseledets'
+COLLECTION_AUTHORS = 'Alexey Kravatskiy'
 ESC = html.escape
 
 def pandoc(*args, data):
@@ -126,7 +126,7 @@ def build(source, output, base, sha, math=True):
     overview = (json.loads(overview_meta.read_text(encoding='utf-8'))
                 if overview_meta.is_file() and not overview_meta.is_symlink() else None)
     if overview and (overview['title'] != COLLECTION_TITLE
-                     or ', '.join(overview['authors'][:-1]) + ', and ' + overview['authors'][-1] != COLLECTION_AUTHORS):
+                     or overview['authors'] != [COLLECTION_AUTHORS]):
         raise ValueError('The overview and collection citation do not identify the same work.')
     overview_url = base+'overview/'
     collection_url = overview_url if overview else base
@@ -229,7 +229,7 @@ def build(source, output, base, sha, math=True):
     def citation_section(note=None):
         bibtex = (
             '@misc{kravatskiy2026opensmallproblems,' + '\n'
-            '  author = {Kravatskiy, Alexey and Khrulkov, Valentin and Oseledets, Ivan},' + '\n'
+            '  author = {Kravatskiy, Alexey},' + '\n'
             '  title  = {{OpenSmallProblems}: Automated Mathematical Discovery with {OpenAI Dot}},' + '\n'
             '  year   = {2026},' + '\n'
             f'  url    = {{{collection_url}}}'
@@ -250,7 +250,7 @@ def build(source, output, base, sha, math=True):
             guidance = ('Use this entry for the collection. When citing a particular result, '
                         'give the full note title and, where useful, the theorem number in the text.')
             if example:
-                guidance += (f' For example: Kravatskiy et al. (2026), “<a href="{ESC(base+example["href"])}">'
+                guidance += (f' For example: Kravatskiy (2026), “<a href="{ESC(base+example["href"])}">'
                              f'{ESC(example["title"])}</a>,” Theorem 1.')
         bibtex += '\n}'
         return (
