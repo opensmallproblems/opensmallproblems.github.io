@@ -49,17 +49,17 @@ def render_package_facts(block):
     if block['t'] != 'Table':
         return block
     attrs, caption, specs, head, bodies, foot = block['c']
-    if (attrs != ['', [], []] or caption != [None, []] or len(head[1]) != 1
+    if (attrs != ['', [], []] or caption != [None, []] or len(head[1]) > 1
             or len(bodies) != 1 or bodies[0][1] or bodies[0][2] or foot[1]):
         return block
-    headings = [plain(cell[-1]).strip() for cell in head[1][0][1]]
+    headings = [plain(cell[-1]).strip() for cell in head[1][0][1]] if head[1] else []
     rows = [row[1] for row in bodies[0][3]]
     if any(cell[2:4] != [1, 1] for row in rows for cell in row):
         return block
     labels = ['Area', 'Problem', 'Result', 'Status']
     if headings == labels and len(rows) == 1 and len(rows[0]) == 4:
         facts = list(zip(labels, (cell[-1] for cell in rows[0])))
-    elif headings == ['', ''] and rows and all(len(row) == 2 for row in rows):
+    elif headings in ([], ['', '']) and len(specs) == 2 and rows and all(len(row) == 2 for row in rows):
         facts = [(plain(row[0][-1]).strip(), row[1][-1]) for row in rows]
         fields = [key for key, _ in facts]
         if fields not in (labels, labels + ['Author']):
