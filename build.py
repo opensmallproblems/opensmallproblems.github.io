@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build a static scholarly catalogue from a checked-out public upstream repository."""
-import argparse, html, json, os, posixpath, re, shutil, subprocess
+import argparse, hashlib, html, json, os, posixpath, re, shutil, subprocess
 from collections import defaultdict
 from datetime import date as calendar_date
 from html.parser import HTMLParser
@@ -287,11 +287,14 @@ def build(source, output, base, sha, math=True):
         v={'pandoc-api-version':e['pkg']['pandoc-api-version'],'meta':{},
            'blocks':[{'t':'Plain','c':e['raw_title']}]}
         return rendered(v,e['path']+'/README.md').strip()
+    style_bytes = Path(__file__).with_name('style.css').read_bytes()
+    style_version = hashlib.sha256(style_bytes).hexdigest()[:12]
+
     def page(label, url, body, meta=''):
         return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
           '<meta name="viewport" content="width=device-width, initial-scale=1">'
           f'<title>{ESC(label)}</title><link rel="canonical" href="{ESC(url)}">'
-          f'<link rel="stylesheet" href="{ESC(base)}style.css">{meta}</head><body>'
+          f'<link rel="stylesheet" href="{ESC(base)}style.css?v={style_version}">{meta}</head><body>'
           '<a class="skip" href="#content">Skip to content</a><header class="masthead"><div class="wrap">'
           f'<a class="brand" href="{ESC(base)}">OpenSmallProblems</a><a href="{UPSTREAM}">Repository ↗</a>'
           '</div></header><main id="content" class="wrap">'+body+'</main>'
@@ -421,7 +424,7 @@ def build(source, output, base, sha, math=True):
                     if kind else '')
             cards.append(f'<article class="entry" data-note data-search="{ESC(e["problem_plain"])}"><div><h3><a href="{ESC(base+e["href"])}">{e["tt"]}</a></h3>'
                          f'{question}<div>{answer}{notes}</div></div>'
-                         f'<div class="entry-side">{side}<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" aria-label="Read PDF: {ESC(e["title"])}">PDF ↗</a></div></article>')
+                         f'<div class="entry-side">{side}\n<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" aria-label="Read PDF: {ESC(e["title"])}">PDF ↗</a></div></article>')
         sections.append(f'<section class="area" id="area-{i}" data-area><h2>{ESC(area)}</h2>'+''.join(cards)+'</section>')
     overview_link = (f'<p class="byline"><a href="{ESC(overview_url)}">Read the research overview</a></p>'
                      if overview else '')
@@ -478,7 +481,7 @@ def build(source, output, base, sha, math=True):
     save('index.html',page('OpenSmallProblems | Mathematical research notes',base,intro+''.join(sections)+f'<script defer src="{ESC(base)}search.js"></script>'))
     save('search.js',"""const f=document.querySelector('#filter'), c=document.querySelector('#count');const notes=[...document.querySelectorAll('[data-note]')],areas=[...document.querySelectorAll('[data-area]')];const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');const index=notes.map(n=>norm(n.textContent+' '+n.dataset.search+' '+n.closest('[data-area]').querySelector('h2').textContent));function update(){const q=norm(f.value).trim().split(/\\s+/);let count=0;notes.forEach((n,i)=>{n.hidden=!q.every(t=>index[i].includes(t));if(!n.hidden)count++;});areas.forEach(a=>a.hidden=!a.querySelector('[data-note]:not([hidden])'));c.textContent=q[0]?count+' matching '+(count===1?'entry':'entries'):'';}f.addEventListener('input',update);update();\n""")
     save('citation.js',"const copyBibtex=document.querySelector('[data-copy-bibtex]');\nif(copyBibtex && navigator.clipboard?.writeText){\n  copyBibtex.hidden=false;\n  copyBibtex.addEventListener('click',async()=>{\n    const status=document.querySelector('[data-copy-status]');\n    try {\n      await navigator.clipboard.writeText(document.querySelector('#citation-bibtex').textContent);\n      status.textContent='Copied.';\n    } catch {\n      status.textContent='Copy was blocked. Select and copy the BibTeX below.';\n    }\n  });\n}\n")
-    save('style.css',Path(__file__).with_name('style.css').read_bytes())
+    save('style.css',style_bytes)
     save('.nojekyll','')
     save('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {base}sitemap.xml\n')
     urls=[base]+([overview_url] if overview else [])+[base+e['href'] for e in entries]

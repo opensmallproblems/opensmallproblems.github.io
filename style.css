@@ -15,13 +15,26 @@
 .citation-tools button { font: inherit; color: var(--accent); background: white; border: 1px solid #aeb8bf; border-radius: .2rem; padding: .35rem .65rem; cursor: pointer; }
 .citation-tools button:focus-visible { outline: 2px solid #295e99; outline-offset: 3px; }
 
-.entry-side { display: flex; flex-direction: column; align-items: flex-end; gap: .45rem; }
-.result-kind { display: inline-block; font: 650 .77rem/1.35 var(--ui);
-  color: var(--muted); text-align: right; padding: .18rem .48rem;
-  border: 1px solid var(--line); border-radius: .24rem; max-width: 10.5rem; }
+.entry-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  align-self: start;
+  gap: .55rem;
+}
+.result-kind {
+  display: inline-block;
+  max-width: 100%;
+  padding: .2rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: .24rem;
+  background: #f0f2f3;
+  color: var(--muted);
+  font: 650 .77rem/1.35 var(--ui);
+}
+.entry-side .pdf-link { margin: 0; }
 .entry > div > div > p:first-child { color: var(--ink); }
-@media (max-width: 520px) {
-  .entry { grid-template-columns: minmax(0, 1fr); gap: .4rem; }
-  .entry-side { flex-direction: row; align-items: baseline; gap: .7rem; }
-  .entry-side .pdf-link { margin: 0; }
+@media (max-width: 640px) {
+  .entry { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+  .entry-side { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .45rem .9rem; }
 }
