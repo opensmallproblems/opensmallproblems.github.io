@@ -44,6 +44,49 @@ def plain(v):
     if isinstance(v, list): return ''.join(plain(x) for x in v)
     return ''
 
+def render_package_facts(block):
+    """Turn README metadata tables into a responsive HTML definition list."""
+    if block['t'] != 'Table':
+        return block
+    attrs, caption, specs, head, bodies, foot = block['c']
+    if (attrs != ['', [], []] or caption != [None, []] or len(head[1]) != 1
+            or len(bodies) != 1 or bodies[0][1] or bodies[0][2] or foot[1]):
+        return block
+    headings = [plain(cell[-1]).strip() for cell in head[1][0][1]]
+    rows = [row[1] for row in bodies[0][3]]
+    if any(cell[2:4] != [1, 1] for row in rows for cell in row):
+        return block
+    labels = ['Area', 'Problem', 'Result', 'Status']
+    if headings == labels and len(rows) == 1 and len(rows[0]) == 4:
+        facts = list(zip(labels, (cell[-1] for cell in rows[0])))
+    elif headings == ['', ''] and rows and all(len(row) == 2 for row in rows):
+        facts = [(plain(row[0][-1]).strip(), row[1][-1]) for row in rows]
+        fields = [key for key, _ in facts]
+        if fields not in (labels, labels + ['Author']):
+            return block
+    else:
+        return block
+    pairs = []
+    for label, blocks in facts:
+        # Give a long leading formula its own line; the rest of the sentence can wrap.
+        if label == 'Result' and blocks and blocks[0]['t'] in ('Plain', 'Para'):
+            first, *rest = blocks
+            inlines = first['c']
+            if (inlines and inlines[0]['t'] == 'Math'
+                    and inlines[0]['c'][0]['t'] == 'InlineMath'
+                    and len(inlines[0]['c'][1]) > 60):
+                formula = {'t': 'Math', 'c': [{'t': 'DisplayMath'}, inlines[0]['c'][1]]}
+                tail = inlines[1:]
+                while tail and tail[0]['t'] in ('Space', 'SoftBreak'):
+                    tail = tail[1:]
+                blocks = [{'t': 'Para', 'c': [formula]}]
+                if tail:
+                    blocks.append({'t': 'Para', 'c': tail})
+                blocks.extend(rest)
+        pairs.append([[{'t': 'Str', 'c': label}], [blocks]])
+    return {'t': 'Div', 'c': [['', ['note-facts'], []],
+                             [{'t': 'DefinitionList', 'c': pairs}]]}
+
 def strip_repeated_byline(blocks, author, has_page_date):
     # The note page owns its byline. Keep the Markdown untouched for standalone readers.
     month = r'(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)'
@@ -378,6 +421,7 @@ def build(source, output, base, sha, math=True):
             content['blocks']=keep_ai_usage(content['blocks'], keep_one=True)
         proof_has_ai = bool(content and any(is_ai_usage_heading(x) for x in content['blocks']))
         e['pkg']['blocks']=keep_ai_usage(e['pkg']['blocks'], keep_one=not proof_has_ai)
+        e['pkg']['blocks'] = [render_package_facts(block) for block in e['pkg']['blocks']]
         synopsis=rendered(e['pkg'],folder+'/README.md','package-')
         plan = formalization.get(e['name'])
         lean_html = ''

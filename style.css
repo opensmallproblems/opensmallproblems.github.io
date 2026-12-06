@@ -38,3 +38,23 @@
   .entry { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
   .entry-side { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .45rem .9rem; }
 }
+
+/* Package metadata describes a single result, so it need not compete for table columns. */
+.note-facts dl { margin: 1rem 0 1.35rem; border-top: 1px solid var(--line); }
+.note-facts dt {
+  color: var(--muted);
+  font: 650 .82rem/1.35 var(--ui);
+  margin: 0 0 .22rem;
+}
+.note-facts dd { min-width: 0; margin: 0 0 .7rem; overflow-wrap: anywhere; }
+.note-facts dt:first-child { padding-top: .65rem; }
+.note-facts dd > p { margin: 0; }
+.note-facts dd > p + p { margin-top: .25rem; }
+.note-facts dd math[display=block] { max-width: 100%; overflow-x: auto; margin: .15rem 0; text-align: left; }
+.prose th, .prose td { vertical-align: top; }
+@media (min-width: 641px) {
+  .note-facts dl { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: start; }
+  .note-facts dt, .note-facts dd { margin: 0; padding-block: .62rem; border-bottom: 1px solid var(--line); }
+  .note-facts dt { height: 100%; padding-top: .85rem; }
+  .note-facts dt:first-child { padding-top: .85rem; }
+}
