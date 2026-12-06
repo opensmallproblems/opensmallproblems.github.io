@@ -345,7 +345,7 @@ def build(source, output, base, sha, math=True):
         meta += f'<meta name="citation_publication_date" content="{publication_date}">'
         meta += f'<meta name="citation_pdf_url" content="{ESC(pdfurl)}">'
         examples = {entry['name']:entry for entry in entries}
-        notes = ''.join(f'<li><a href="{ESC(base+examples[k]["href"])}">{examples[k]["tt"]}</a></li>'
+        notes = ''.join(f'<li><a href="{ESC(base+examples[k]["href"])}" aria-label="{ESC(examples[k]["title"])}">{examples[k]["tt"]}</a></li>'
                         for k in overview['notes'])
         source_url = f'{UPSTREAM}/tree/{sha}/overview'
         version_url = f'{UPSTREAM}/commits/main/overview/{pdfname}'
