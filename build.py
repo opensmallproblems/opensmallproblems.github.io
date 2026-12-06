@@ -201,25 +201,33 @@ def build(source, output, base, sha, math=True):
             '  author = {Kravatskiy, Alexey and Khrulkov, Valentin and Oseledets, Ivan},' + '\n'
             '  title  = {{OpenSmallProblems}: Automated Mathematical Discovery with {OpenAI Dot}},' + '\n'
             '  year   = {2026},' + '\n'
-            f'  url    = {{{base}}}' + '\n'
-            '}'
+            f'  url    = {{{base}}}'
         )
-        example = note or next((e for e in entries if e['name'] == 'noninduced-oriented-erdos-hajnal'), None)
-        if example:
-            theorem = ',” Theorem 1.' if not note else '.”'
-            locator = (f' Kravatskiy et al. (2026), “<a href="{ESC(base+example["href"])}">'
-                       f'{ESC(example["title"])}</a>{theorem}')
+        section = ''
+        if note:
+            title_ast = {'pandoc-api-version': note['pkg']['pandoc-api-version'], 'meta': {},
+                         'blocks': [{'t': 'Plain', 'c': note['raw_title']}]}
+            latex_title = pandoc('-f', 'json', '-t', 'latex', '--wrap=none',
+                                 data=json.dumps(title_ast, ensure_ascii=False))
+            latex_title = ' '.join(latex_title.split()).replace('ő', r'{\H{o}}')
+            bibtex += ',\n' + f'  note   = {{Section: {latex_title}}}'
+            section = f' Section: “<a href="{ESC(base+note["href"])}">{note["tt"]}</a>.”'
+            guidance = ('If you cite several notes, use one entry for the collection and give '
+                        'each note’s full title in the text.')
         else:
-            locator = ''
-        guidance = ('Use this entry for the collection. In the text, identify this note by its full title:'
-                    if note else 'Use this entry for the collection. When citing a particular result, '
-                    'give the full note title and, where useful, the theorem number in the text. For example:')
+            example = next((e for e in entries if e['name'] == 'noninduced-oriented-erdos-hajnal'), None)
+            guidance = ('Use this entry for the collection. When citing a particular result, '
+                        'give the full note title and, where useful, the theorem number in the text.')
+            if example:
+                guidance += (f' For example: Kravatskiy et al. (2026), “<a href="{ESC(base+example["href"])}">'
+                             f'{ESC(example["title"])}</a>,” Theorem 1.')
+        bibtex += '\n}'
         return (
             '<section class="area prose" id="citation" aria-labelledby="citation-title">'
             '<h2 id="citation-title">Citation</h2>'
             f'<p>{COLLECTION_AUTHORS}. <cite>{COLLECTION_TITLE}</cite>. 2026. '
-            f'<a href="{ESC(base)}">{ESC(base)}</a></p>'
-            f'<p>{guidance}{locator}</p>'
+            f'<a href="{ESC(base)}">{ESC(base)}</a>{section}</p>'
+            f'<p>{guidance}</p>'
             '<details><summary>BibTeX</summary>'
             '<div class="citation-tools"><button type="button" data-copy-bibtex hidden>Copy BibTeX</button>'
             '<span role="status" data-copy-status></span></div>'
