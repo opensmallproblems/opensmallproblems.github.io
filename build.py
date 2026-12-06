@@ -180,8 +180,6 @@ def build(source, output, base, sha, math=True):
            'blocks':[{'t':'Plain','c':e['raw_title']}]}
         return rendered(v,e['path']+'/README.md').strip()
     def page(label, url, body, meta=''):
-        citation_footer = ('' if url == base else
-                           f'<a href="{UPSTREAM}/blob/{sha}/CITING.md">How to cite</a> · ')
         return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
           '<meta name="viewport" content="width=device-width, initial-scale=1">'
           f'<title>{ESC(label)}</title><link rel="canonical" href="{ESC(url)}">'
@@ -190,13 +188,44 @@ def build(source, output, base, sha, math=True):
           f'<a class="brand" href="{ESC(base)}">OpenSmallProblems</a><a href="{UPSTREAM}">Repository ↗</a>'
           '</div></header><main id="content" class="wrap">'+body+'</main>'
           '<footer class="wrap">OpenSmallProblems · '
-          f'{citation_footer}'
-          f'<a href="{UPSTREAM}/commit/{sha}">Source snapshot</a></footer></body></html>\n')
+          f'<a href="{UPSTREAM}/commit/{sha}">Source snapshot</a></footer>'
+          f'<script defer src="{ESC(base)}citation.js"></script></body></html>\n')
     def save(p, data):
         f=output/p
         f.parent.mkdir(parents=True,exist_ok=True)
         if isinstance(data,bytes): f.write_bytes(data)
         else: f.write_text(data,encoding='utf-8')
+    def citation_section(note=None):
+        bibtex = (
+            '@misc{kravatskiy2026opensmallproblems,' + '\n'
+            '  author = {Kravatskiy, Alexey and Khrulkov, Valentin and Oseledets, Ivan},' + '\n'
+            '  title  = {{OpenSmallProblems}: Automated Mathematical Discovery with {OpenAI Dot}},' + '\n'
+            '  year   = {2026},' + '\n'
+            f'  url    = {{{base}}}' + '\n'
+            '}'
+        )
+        example = note or next((e for e in entries if e['name'] == 'noninduced-oriented-erdos-hajnal'), None)
+        if example:
+            theorem = ',” Theorem 1.' if not note else '.”'
+            locator = (f' Kravatskiy et al. (2026), “<a href="{ESC(base+example["href"])}">'
+                       f'{ESC(example["title"])}</a>{theorem}')
+        else:
+            locator = ''
+        guidance = ('Use this entry for the collection. In the text, identify this note by its full title:'
+                    if note else 'Use this entry for the collection. When citing a particular result, '
+                    'give the full note title and, where useful, the theorem number in the text. For example:')
+        return (
+            '<section class="area prose" id="citation" aria-labelledby="citation-title">'
+            '<h2 id="citation-title">Citation</h2>'
+            f'<p>{COLLECTION_AUTHORS}. <cite>{COLLECTION_TITLE}</cite>. 2026. '
+            f'<a href="{ESC(base)}">{ESC(base)}</a></p>'
+            f'<p>{guidance}{locator}</p>'
+            '<details><summary>BibTeX</summary>'
+            '<div class="citation-tools"><button type="button" data-copy-bibtex hidden>Copy BibTeX</button>'
+            '<span role="status" data-copy-status></span></div>'
+            f'<pre><code id="citation-bibtex">{ESC(bibtex)}</code></pre></details>'
+            '</section>'
+        )
     areas=defaultdict(list)
     for e in entries:
         e['tt']=title_html(e)
@@ -230,10 +259,10 @@ def build(source, output, base, sha, math=True):
               f'<p class="byline">{AUTHOR}{date}</p><nav class="actions" aria-label="Note resources">'
               f'<a class="button" href="{ESC(pdf)}">Read PDF</a>'
               f'<a href="{ESC(origin)}">Commit-pinned source ↗</a>'
-              f'<a href="{UPSTREAM}/blob/{sha}/CITATIONS.bib">BibTeX ↗</a></nav>'
+              '<a href="#citation">How to cite</a></nav>'
               f'{status}'
               + (f'<section class="prose"><h2>Original problem</h2>{e["problem_html"]}</section>' if e['problem_html'] else '')
-              + f'<section class="prose"><h2>Result and scope</h2>{synopsis}</section>{proof}</article>')
+              + f'<section class="prose"><h2>Result and scope</h2>{synopsis}</section>{citation_section(e)}{proof}</article>')
         save(e['href']+'index.html',page(e['title']+' | OpenSmallProblems',link,body,meta))
         for filename in e['pdfs']:
             data=(source/folder/filename).read_bytes()
@@ -249,35 +278,14 @@ def build(source, output, base, sha, math=True):
                          f'{txt}{e["status_html"] if e["summary_html"] else ""}</div>'
                          f'<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" aria-label="Read PDF: {ESC(e["title"])}">PDF ↗</a></article>')
         sections.append(f'<section class="area" id="area-{i}" data-area><h2>{ESC(area)}</h2>'+''.join(cards)+'</section>')
-    bibtex = (
-        '@misc{kravatskiy2026opensmallproblems,' + '\n'
-        '  author = {Kravatskiy, Alexey and Khrulkov, Valentin and Oseledets, Ivan},' + '\n'
-        '  title  = {{OpenSmallProblems}: Automated Mathematical Discovery with {OpenAI Dot}},' + '\n'
-        '  year   = {2026},' + '\n'
-        f'  url    = {{{base}}}' + '\n'
-        '}'
-    )
-    example = next((e for e in entries if e['name'] == 'noninduced-oriented-erdos-hajnal'), None)
-    locator = (f' For example: Kravatskiy et al. (2026), '
-               f'“<a href="{ESC(base+example["href"])}">{ESC(example["title"])}</a>,” Theorem 1.'
-               if example else '')
-    citation = (
-        '<section class="area prose" id="citation" aria-labelledby="citation-title">'
-        '<h2 id="citation-title">Citation</h2>'
-        f'<p>{COLLECTION_AUTHORS}. <cite>{COLLECTION_TITLE}</cite>. 2026. '
-        f'<a href="{ESC(base)}">{ESC(base)}</a></p>'
-        '<p>Use this entry for the collection. When citing a particular result, '
-        f'give the full note title and, where useful, the theorem number in the text.{locator}</p>'
-        f'<details><summary>BibTeX</summary><pre><code>{ESC(bibtex)}</code></pre></details>'
-        '</section>'
-    )
     intro=(f'<div class="hero"><p class="eyebrow">Mathematical research notes</p><h1>OpenSmallProblems</h1>'
            '<p>Proofs, counterexamples and reductions. Each note states what is proved and what remains open.</p>'
            f'<p class="byline">Directed and curated by {AUTHOR} · {len(entries)} notes and examples</p></div>'
-           f'{citation}<div class="tools"><label for="filter">Search the catalogue</label><input id="filter" type="search" placeholder="Search title, result or scope…" autocomplete="off">'
+           f'{citation_section()}<div class="tools"><label for="filter">Search the catalogue</label><input id="filter" type="search" placeholder="Search title, result or scope…" autocomplete="off">'
            '<span id="count" aria-live="polite"></span></div>')
     save('index.html',page('OpenSmallProblems | Mathematical research notes',base,intro+''.join(sections)+f'<script defer src="{ESC(base)}search.js"></script>'))
     save('search.js',"""const f=document.querySelector('#filter'), c=document.querySelector('#count');const notes=[...document.querySelectorAll('[data-note]')],areas=[...document.querySelectorAll('[data-area]')];const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');const index=notes.map(n=>norm(n.textContent+' '+n.dataset.search+' '+n.closest('[data-area]').querySelector('h2').textContent));function update(){const q=norm(f.value).trim().split(/\\s+/);let count=0;notes.forEach((n,i)=>{n.hidden=!q.every(t=>index[i].includes(t));if(!n.hidden)count++;});areas.forEach(a=>a.hidden=!a.querySelector('[data-note]:not([hidden])'));c.textContent=q[0]?count+' matching '+(count===1?'entry':'entries'):'';}f.addEventListener('input',update);update();\n""")
+    save('citation.js',"const copyBibtex=document.querySelector('[data-copy-bibtex]');\nif(copyBibtex && navigator.clipboard?.writeText){\n  copyBibtex.hidden=false;\n  copyBibtex.addEventListener('click',async()=>{\n    const status=document.querySelector('[data-copy-status]');\n    try {\n      await navigator.clipboard.writeText(document.querySelector('#citation-bibtex').textContent);\n      status.textContent='Copied.';\n    } catch {\n      status.textContent='Copy was blocked. Select and copy the BibTeX below.';\n    }\n  });\n}\n")
     save('style.css',Path(__file__).with_name('style.css').read_bytes())
     save('.nojekyll','')
     save('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {base}sitemap.xml\n')

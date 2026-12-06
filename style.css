@@ -9,3 +9,8 @@
 .prose :is(h2,h3,h4)[id$="-references-and-scope"] + :is(ol,ul) > li {
   padding-inline-start: .2rem; margin-block: .52rem;
 }
+
+#citation summary { cursor: pointer; }
+.citation-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .55rem; font: .85rem/1.4 var(--ui); }
+.citation-tools button { font: inherit; color: var(--accent); background: white; border: 1px solid #aeb8bf; border-radius: .2rem; padding: .35rem .65rem; cursor: pointer; }
+.citation-tools button:focus-visible { outline: 2px solid #295e99; outline-offset: 3px; }
