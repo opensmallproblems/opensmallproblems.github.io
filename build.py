@@ -120,6 +120,15 @@ class Check(HTMLParser):
 
 def build(source, output, base, sha, math=True):
     entries = read_catalogue((source/'README.md').read_text(encoding='utf-8'))
+    overview_dir = source/'overview'
+    overview_meta = overview_dir/'edition.json'
+    overview = (json.loads(overview_meta.read_text(encoding='utf-8'))
+                if overview_meta.is_file() and not overview_meta.is_symlink() else None)
+    if overview and (overview['title'] != COLLECTION_TITLE
+                     or ', '.join(overview['authors'][:-1]) + ', and ' + overview['authors'][-1] != COLLECTION_AUTHORS):
+        raise ValueError('The overview and collection citation do not identify the same work.')
+    overview_url = base+'overview/'
+    collection_url = overview_url if overview else base
     manifest = {}
     by_path = {}
     for e in entries:
@@ -222,7 +231,7 @@ def build(source, output, base, sha, math=True):
             '  author = {Kravatskiy, Alexey and Khrulkov, Valentin and Oseledets, Ivan},' + '\n'
             '  title  = {{OpenSmallProblems}: Automated Mathematical Discovery with {OpenAI Dot}},' + '\n'
             '  year   = {2026},' + '\n'
-            f'  url    = {{{base}}}'
+            f'  url    = {{{collection_url}}}'
         )
         section = ''
         if note:
@@ -247,7 +256,7 @@ def build(source, output, base, sha, math=True):
             '<section class="area prose" id="citation" aria-labelledby="citation-title">'
             '<h2 id="citation-title">Citation</h2>'
             f'<p>{COLLECTION_AUTHORS}. <cite>{COLLECTION_TITLE}</cite>. 2026. '
-            f'<a href="{ESC(base)}">{ESC(base)}</a>{section}</p>'
+            f'<a href="{ESC(collection_url)}">{ESC(collection_url)}</a>{section}</p>'
             f'<p>{guidance}</p>'
             '<details><summary>BibTeX</summary>'
             '<div class="citation-tools"><button type="button" data-copy-bibtex hidden>Copy BibTeX</button>'
@@ -310,9 +319,52 @@ def build(source, output, base, sha, math=True):
                          f'{txt}{e["status_html"] if e["summary_html"] else ""}</div>'
                          f'<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" aria-label="Read PDF: {ESC(e["title"])}">PDF ↗</a></article>')
         sections.append(f'<section class="area" id="area-{i}" data-area><h2>{ESC(area)}</h2>'+''.join(cards)+'</section>')
+    overview_link = (f'<p class="byline"><a href="{ESC(overview_url)}">Read the research overview</a></p>'
+                     if overview else '')
+    if overview:
+        pdfname = 'OpenSmallProblems-Overview.pdf'
+        pdf_file = overview_dir/pdfname
+        tex_file = overview_dir/'overview.tex'
+        if pdf_file.is_symlink() or tex_file.is_symlink():
+            raise ValueError('Overview artifacts must not be symlinks.')
+        data = pdf_file.read_bytes()
+        if not data.startswith(b'%PDF-') or len(data)>5_000_000:
+            raise ValueError('Expected a PDF under 5 MB.')
+        for dt in (overview['first_published'],overview['current_version']):
+            if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',dt):
+                raise ValueError('Use ISO publication and revision dates.')
+        pdfurl = overview_url+pdfname
+        meta = f'<meta name="citation_title" content="{ESC(overview["title"])}">'
+        meta += ''.join(f'<meta name="citation_author" content="{ESC(name)}">' for name in overview['authors'])
+        publication_date = overview['first_published'].replace('-','/')
+        meta += f'<meta name="citation_publication_date" content="{publication_date}">'
+        meta += f'<meta name="citation_pdf_url" content="{ESC(pdfurl)}">'
+        examples = {entry['name']:entry for entry in entries}
+        notes = ''.join(f'<li><a href="{ESC(base+examples[k]["href"])}">{examples[k]["tt"]}</a></li>'
+                        for k in overview['notes'])
+        source_url = f'{UPSTREAM}/tree/{sha}/overview'
+        version_url = f'{UPSTREAM}/commits/main/overview/{pdfname}'
+        overview_body = (
+            '<article class="note"><a class="back" href="'+ESC(base)+'">← All notes</a>'
+            '<p class="eyebrow">Research overview</p>'
+            f'<h1>{ESC(overview["title"])}</h1>'
+            f'<p class="byline">{ESC(COLLECTION_AUTHORS)}</p>'
+            f'<p class="byline">First published {ESC(overview["first_published"])} · '
+            f'Edition {int(overview["edition"])} · Revised {ESC(overview["current_version"])}</p>'
+            f'<section class="prose" aria-labelledby="abstract-title"><h2 id="abstract-title">Abstract</h2>'
+            f'<p>{ESC(overview["abstract"])}</p></section>'
+            '<nav class="actions" aria-label="Overview resources">'
+            f'<a class="button" href="{ESC(pdfurl)}">Read PDF</a>'
+            f'<a href="{ESC(source_url)}">Commit-pinned source ↗</a>'
+            f'<a href="{ESC(version_url)}">Version history ↗</a></nav>'
+            f'<section class="prose"><h2>Results discussed</h2><ol>{notes}</ol></section>'
+            f'{citation_section()}</article>'
+        )
+        save('overview/index.html',page(overview['title'],overview_url,overview_body,meta))
+        save('overview/'+pdfname,data)
     intro=(f'<div class="hero"><p class="eyebrow">Mathematical research notes</p><h1>OpenSmallProblems</h1>'
            '<p>Proofs, counterexamples and reductions. Each note states what is proved and what remains open.</p>'
-           f'<p class="byline">Directed and curated by {AUTHOR} · {len(entries)} notes and examples</p></div>'
+           f'<p class="byline">Directed and curated by {AUTHOR} · {len(entries)} notes and examples</p>{overview_link}</div>'
            f'{citation_section()}<div class="tools"><label for="filter">Search the catalogue</label><input id="filter" type="search" placeholder="Search title, result or scope…" autocomplete="off">'
            '<span id="count" aria-live="polite"></span></div>')
     save('index.html',page('OpenSmallProblems | Mathematical research notes',base,intro+''.join(sections)+f'<script defer src="{ESC(base)}search.js"></script>'))
@@ -321,7 +373,7 @@ def build(source, output, base, sha, math=True):
     save('style.css',Path(__file__).with_name('style.css').read_bytes())
     save('.nojekyll','')
     save('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {base}sitemap.xml\n')
-    urls=[base]+[base+e['href'] for e in entries]
+    urls=[base]+([overview_url] if overview else [])+[base+e['href'] for e in entries]
     save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join('<url><loc>'+xml(u)+'</loc></url>' for u in urls)+'</urlset>\n')
     for p in output.rglob('*.html'):
         parser=Check();parser.feed(p.read_text(encoding='utf-8'))
