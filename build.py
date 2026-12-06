@@ -80,6 +80,23 @@ def strip_repeated_byline(blocks, author, has_page_date):
             blocks.pop(0)
     return blocks
 
+def extract_abstract(blocks):
+    # Only an authored abstract near the top belongs in this slot.
+    for i, block in enumerate(blocks[:3]):
+        if block.get('t') == 'Header' and plain(block).casefold().strip().rstrip('.:') == 'abstract':
+            level = block['c'][0]
+            stop = next((j for j in range(i+1, len(blocks))
+                         if blocks[j].get('t') == 'Header' and blocks[j]['c'][0] <= level), len(blocks))
+            if stop > i+1:
+                return blocks[i+1:stop], blocks[:i]+blocks[stop:]
+        if block.get('t') == 'Para' and block['c'] and block['c'][0].get('t') == 'Strong':
+            first = plain(block['c'][0]).strip().casefold().rstrip('.:')
+            if first == 'abstract':
+                rest = block['c'][1:]
+                if rest and rest[0]['t'] == 'Space': rest = rest[1:]
+                if rest: return [{'t':'Para','c':rest}], blocks[:i]+blocks[i+1:]
+    return [], blocks
+
 def is_ai_usage_heading(block):
     return (block.get('t') == 'Header'
             and re.sub(r'[^a-z]+', ' ', plain(block).casefold()).strip()
@@ -133,7 +150,11 @@ def read_catalogue(md):
             problem, summary, status, package_cell = map(str.strip, cells)
             date_match = re.search(r'(?:Proof completed|Proof recorded|Verified through \d+|Conditional proof recorded|Reduction recorded|Posted):\s*([^|]+)$', package_cell)
         elif supporting and line.startswith('- '):
-            problem, summary, status = '', '', 'Supporting example; not a solution to a named open problem.'
+            qa = re.search(r'\*\*Question:\*\* (.*?) \*\*Answer:\*\* (.*?) \*\*Scope:\*\* (.*?)(?: Proof recorded:| Posted:|$)', line)
+            if qa:
+                problem, summary, status = qa.groups()
+            else:
+                problem, summary, status = '', '', 'Supporting example.'
             date_match = re.search(r'(?:Proof recorded|Posted):\s*(.+?)[.]?$', line)
         else:
             continue
@@ -176,6 +197,14 @@ def build(source, output, base, sha, math=True):
                 or 'work' not in record
                 or any(not isinstance(value, str) or not value.strip() for value in record.values())):
             raise ValueError(f'Invalid formalization note for {slug}')
+    kind_file = source/'result-types.json'
+    result_types = (json.loads(kind_file.read_text(encoding='utf-8'))
+                    if kind_file.is_file() and not kind_file.is_symlink() else {})
+    kinds = {'Proof', 'Refutation', 'Reduction', 'Proof via reduction', 'Restricted proof', 'Finite verification', 'Example'}
+    if not isinstance(result_types, dict) or any(
+            key not in slugs or not isinstance(val, str) or val not in kinds
+            for key, val in result_types.items()):
+        raise ValueError('Invalid result type in result-types.json.')
     overview_url = base+'overview/'
     collection_url = overview_url if overview else base
     manifest = {}
@@ -332,10 +361,17 @@ def build(source, output, base, sha, math=True):
         meta+=f'<meta name="citation_pdf_url" content="{ESC(pdf)}"><meta name="description" content="{ESC(plain(ast(e["summary"] or e["status"])["blocks"]))}">'
         e['pkg']['blocks']=[x for i,x in enumerate(e['pkg']['blocks']) if not(i==0 and x['t']=='Header')]
         content = None
+        abstract_html = ''
         if e['proof']:
             content=ast((source/folder/e['proof']).read_text(encoding='utf-8'))
             if content['blocks'] and content['blocks'][0]['t']=='Header': content['blocks'].pop(0)
             content['blocks']=strip_repeated_byline(content['blocks'], AUTHOR, bool(e['date']))
+            abstract_blocks, content['blocks'] = extract_abstract(content['blocks'])
+            if abstract_blocks:
+                abstract_doc = dict(content, blocks=abstract_blocks)
+                abstract_html = ('<section class="prose" aria-labelledby="note-abstract-title">'
+                                 '<h2 id="note-abstract-title">Abstract</h2>'
+                                 + rendered(abstract_doc,folder+'/'+e['proof'],'abstract-') + '</section>')
             content['blocks']=keep_ai_usage(content['blocks'], keep_one=True)
         proof_has_ai = bool(content and any(is_ai_usage_heading(x) for x in content['blocks']))
         e['pkg']['blocks']=keep_ai_usage(e['pkg']['blocks'], keep_one=not proof_has_ai)
@@ -359,7 +395,7 @@ def build(source, output, base, sha, math=True):
               f'<a class="button" href="{ESC(pdf)}">Read PDF</a>'
               f'<a href="{ESC(origin)}">Commit-pinned source ↗</a>'
               '<a href="#citation">How to cite</a></nav>'
-              f'{status}'
+              f'{abstract_html}{status}'
               + (f'<section class="prose"><h2>Original problem</h2>{e["problem_html"]}</section>' if e['problem_html'] else '')
               + f'<section class="prose"><h2>Result and scope</h2>{synopsis}{lean_html}</section>{proof}{citation_section(e)}</article>')
         save(e['href']+'index.html',page(e['title']+' | OpenSmallProblems',link,body,meta))
@@ -368,14 +404,24 @@ def build(source, output, base, sha, math=True):
             if not data.startswith(b'%PDF-'): raise ValueError(f'Not a PDF: {folder}/{filename}')
             save(e['href']+filename,data)
         areas[e['area']].append(e)
+    def labelled_card_text(html_text, label):
+        if not html_text: return ''
+        if html_text.startswith('<p>'):
+            return html_text.replace('<p>', f'<p><strong>{label}:</strong> ', 1)
+        return f'<p><strong>{label}:</strong></p>' + html_text
     sections=[]
     for i,(area, group) in enumerate(areas.items()):
         cards=[]
         for e in group:
-            txt=e['summary_html'] or e['status_html']
+            question = labelled_card_text(e['problem_html'], 'Question')
+            answer = labelled_card_text(e['summary_html'], 'Answer')
+            notes = e['status_html']
+            kind = result_types.get(e['name'])
+            side = (f'<span class="result-kind" aria-label="Result type: {ESC(kind)}">{ESC(kind)}</span>'
+                    if kind else '')
             cards.append(f'<article class="entry" data-note data-search="{ESC(e["problem_plain"])}"><div><h3><a href="{ESC(base+e["href"])}">{e["tt"]}</a></h3>'
-                         f'{txt}{e["status_html"] if e["summary_html"] else ""}</div>'
-                         f'<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" aria-label="Read PDF: {ESC(e["title"])}">PDF ↗</a></article>')
+                         f'{question}<div>{answer}{notes}</div></div>'
+                         f'<div class="entry-side">{side}<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" aria-label="Read PDF: {ESC(e["title"])}">PDF ↗</a></div></article>')
         sections.append(f'<section class="area" id="area-{i}" data-area><h2>{ESC(area)}</h2>'+''.join(cards)+'</section>')
     overview_link = (f'<p class="byline"><a href="{ESC(overview_url)}">Read the research overview</a></p>'
                      if overview else '')
