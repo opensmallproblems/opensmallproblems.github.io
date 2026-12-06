@@ -570,6 +570,25 @@ def build(source, output, base, sha, math=True):
     save('style.css',style_bytes)
     save('.nojekyll','')
     save('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {base}sitemap.xml\n')
+    aliases_path = source/'note-aliases.json'
+    if aliases_path.is_file() and not aliases_path.is_symlink():
+        aliases = json.loads(aliases_path.read_text(encoding='utf-8'))
+        if not isinstance(aliases, dict):
+            raise ValueError('Expected a map of old note slugs to catalogue slugs.')
+        by_slug = {e['name']: e for e in entries}
+        for old, new in aliases.items():
+            if (not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', old) or old in by_slug
+                    or not isinstance(new, str) or new not in by_slug):
+                raise ValueError(f'Invalid note alias: {old}')
+            note = by_slug[new]
+            target = base+note['href']
+            alias_dir = f'notes/{old}/'
+            body = ('<h1>Note moved</h1><p>This note is now part of '
+                    f'<a href="{ESC(target)}">{ESC(note["title"])}</a>.</p>')
+            meta = ('<meta name="robots" content="noindex,follow">'
+                    f'<meta http-equiv="refresh" content="0;url={ESC(target)}">')
+            save(alias_dir+'index.html',page('Note moved | OpenSmallProblems',target,body,meta))
+            save(alias_dir+'note.pdf',(output/note['href']/note['primary']).read_bytes())
     urls=[base]+([overview_url] if overview else [])+[base+e['href'] for e in entries]
     save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join('<url><loc>'+xml(u)+'</loc></url>' for u in urls)+'</urlset>\n')
     for p in output.rglob('*.html'):
