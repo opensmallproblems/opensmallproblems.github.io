@@ -43,6 +43,27 @@ def plain(v):
     if isinstance(v, list): return ''.join(plain(x) for x in v)
     return ''
 
+def is_ai_usage_heading(block):
+    return (block.get('t') == 'Header'
+            and re.sub(r'[^a-z]+', ' ', plain(block).casefold()).strip()
+            in ('ai usage', 'ai use'))
+
+def keep_ai_usage(blocks, keep_one):
+    kept, skip_level = [], None
+    seen = not keep_one
+    for block in blocks:
+        if block.get('t') == 'Header' and skip_level is not None and block['c'][0] <= skip_level:
+            skip_level = None
+        if skip_level is not None:
+            continue
+        if is_ai_usage_heading(block):
+            if seen:
+                skip_level = block['c'][0]
+                continue
+            seen = True
+        kept.append(block)
+    return kept
+
 def repository_path(url):
     p = urlsplit(url)
     if not p.scheme and not p.netloc:
@@ -251,13 +272,16 @@ def build(source, output, base, sha, math=True):
         if year: meta+=f'<meta name="citation_publication_date" content="{year}">'
         meta+=f'<meta name="citation_pdf_url" content="{ESC(pdf)}"><meta name="description" content="{ESC(plain(ast(e["summary"] or e["status"])["blocks"]))}">'
         e['pkg']['blocks']=[x for i,x in enumerate(e['pkg']['blocks']) if not(i==0 and x['t']=='Header')]
-        synopsis=rendered(e['pkg'],folder+'/README.md','package-')
+        content = None
         if e['proof']:
             content=ast((source/folder/e['proof']).read_text(encoding='utf-8'))
             if content['blocks'] and content['blocks'][0]['t']=='Header': content['blocks'].pop(0)
-            proof=f'<section id="proof" class="prose"><h2>Proof and references</h2>{rendered(content,folder+"/"+e["proof"],"proof-")}</section>'
-        else:
-            proof=''
+            content['blocks']=keep_ai_usage(content['blocks'], keep_one=True)
+        proof_has_ai = bool(content and any(is_ai_usage_heading(x) for x in content['blocks']))
+        e['pkg']['blocks']=keep_ai_usage(e['pkg']['blocks'], keep_one=not proof_has_ai)
+        synopsis=rendered(e['pkg'],folder+'/README.md','package-')
+        proof=(f'<section id="proof" class="prose"><h2>Proof and references</h2>'
+               f'{rendered(content,folder+"/"+e["proof"],"proof-")}</section>' if content else '')
         status=(f'<section class="scope" aria-label="Scope from the catalogue">{e["status_html"]}</section>'
                 if e['status_html'] and not e['support'] else '')
         category=('Supporting example' if e['support'] else e['area'])
@@ -270,7 +294,7 @@ def build(source, output, base, sha, math=True):
               '<a href="#citation">How to cite</a></nav>'
               f'{status}'
               + (f'<section class="prose"><h2>Original problem</h2>{e["problem_html"]}</section>' if e['problem_html'] else '')
-              + f'<section class="prose"><h2>Result and scope</h2>{synopsis}</section>{citation_section(e)}{proof}</article>')
+              + f'<section class="prose"><h2>Result and scope</h2>{synopsis}</section>{proof}{citation_section(e)}</article>')
         save(e['href']+'index.html',page(e['title']+' | OpenSmallProblems',link,body,meta))
         for filename in e['pdfs']:
             data=(source/folder/filename).read_bytes()
