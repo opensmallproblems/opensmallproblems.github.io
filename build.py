@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""Build a static scholarly catalogue from a checked-out public upstream repository."""
+import argparse, html, json, os, posixpath, re, shutil, subprocess
+from collections import defaultdict
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import quote, unquote, urljoin, urlsplit
+from xml.sax.saxutils import escape as xml
+
+UPSTREAM = 'https://github.com/alexlegeartis/OpenSmallProblems'
+READER = 'markdown-raw_html-raw_tex-raw_attribute+tex_math_single_backslash+gfm_auto_identifiers'
+PKG = re.compile(r'^results/[a-z0-9-]+/[a-z0-9-]+/?$')
+LINK = re.compile(r'\[([^\]]+)\]\(([^ )]+)\)')
+YEAR = re.compile(r'\b20\d{2}\b')
+AUTHOR = 'Alexey Kravatskiy'
+ESC = html.escape
+
+def pandoc(*args, data):
+    try:
+        import pypandoc
+        binary = pypandoc.get_pandoc_path()
+    except (ImportError, OSError):
+        binary = shutil.which('pandoc')
+    if not binary:
+        raise RuntimeError('Install the pinned requirements.txt or a system Pandoc.')
+    return subprocess.run([binary, '--sandbox', *args], input=data, text=True,
+                          capture_output=True, check=True).stdout
+
+def ast(md):
+    return json.loads(pandoc('-f', READER, '-t', 'json', data=md))
+
+def plain(v):
+    if isinstance(v, dict):
+        t, c = v.get('t'), v.get('c')
+        if t == 'Str': return c
+        if t in ('Space','SoftBreak','LineBreak'): return ' '
+        if t in ('Link','Image'): return plain(c[1])
+        if t in ('Code','Math'): return c[1]
+        if t == 'Header': return plain(c[2])
+        return plain(c)
+    if isinstance(v, list): return ''.join(plain(x) for x in v)
+    return ''
+
+def repository_path(url):
+    p = urlsplit(url)
+    if not p.scheme and not p.netloc:
+        return unquote(p.path)
+    if url.startswith(UPSTREAM + '/'):
+        part = p.path.split('/', 4)
+        if len(part) == 5:
+            ref_and_path = part[4].split('/', 1)
+            if len(ref_and_path) == 2 and part[3] in ('tree', 'blob'):
+                return unquote(ref_and_path[1])
+    return ''
+
+def read_catalogue(md):
+    result, area, supporting = [], '', False
+    for line in md.splitlines():
+        if line.startswith('## Supporting examples'):
+            supporting, area = True, 'Supporting examples'
+        elif line.startswith('## ') and supporting:
+            break
+        elif line.startswith('### '):
+            area = line[4:].strip()
+        links = [(label, url, repository_path(url)) for label, url in LINK.findall(line)]
+        packages = [p.rstrip('/') for _, _, p in links if PKG.fullmatch(p)]
+        if not packages:
+            continue
+        if line.startswith('|'):
+            cells = re.split(r'(?<!\\)\|', line.strip().strip('|'), maxsplit=3)
+            if len(cells) != 4:
+                raise ValueError(f'Cannot parse advertised row {line}')
+            problem, summary, status, package_cell = map(str.strip, cells)
+            date_match = re.search(r'(?:Proof completed|Proof recorded|Verified through \d+|Conditional proof recorded|Reduction recorded|Posted):\s*([^|]+)$', package_cell)
+        elif supporting and line.startswith('- '):
+            problem, summary, status = '', '', 'Supporting example; not a solution to a named open problem.'
+            date_match = re.search(r'(?:Proof recorded|Posted):\s*(.+?)[.]?$', line)
+        else:
+            continue
+        result.append({'path':packages[0], 'area':area, 'support':supporting,
+                       'problem':problem, 'summary':summary, 'status':status,
+                       'date':date_match.group(1).strip() if date_match else ''})
+    if not result or len({r['path'].split('/')[-1] for r in result}) != len(result):
+        raise ValueError('No advertised results found or duplicate permanent slug.')
+    return result
+
+class Check(HTMLParser):
+    def __init__(self):
+        super().__init__(); self.refs=[]; self.ids=set()
+    def handle_starttag(self, tag, attrs):
+        assert tag not in ('iframe','object','embed'), f'Unexpected tag {tag}'
+        for key, value in attrs:
+            if key == 'id': self.ids.add(value)
+            if key in ('href','src') and value: self.refs.append(value)
+            assert not key.startswith('on'), f'Unsafe event handler {key}'
+    handle_startendtag = handle_starttag
+
+def build(source, output, base, sha, math=True):
+    entries = read_catalogue((source/'README.md').read_text(encoding='utf-8'))
+    manifest = {}
+    by_path = {}
+    for e in entries:
+        name = e['path'].split('/')[-1]
+        directory = source/e['path']
+        for target in [directory, directory/'README.md']:
+            if target.is_symlink() or not target.exists():
+                raise ValueError(f'Missing source package: {target}')
+        mdpath = directory/'README.md'
+        pkg = ast(mdpath.read_text(encoding='utf-8'))
+        title = next((v['c'][2] for v in pkg['blocks'] if v['t']=='Header'), None)
+        if not title: raise ValueError(f'No title in {mdpath}')
+        local_proof = next((m for m in ('solution.md','proof.md') if (directory/m).is_file() and not (directory/m).is_symlink()), None)
+        pdfs = [p.name for p in sorted(directory.glob('*.pdf')) if p.is_file() and not p.is_symlink()]
+        primary = 'through156.pdf' if 'through156.pdf' in pdfs else 'note.pdf' if 'note.pdf' in pdfs else (pdfs[0] if pdfs else None)
+        if not primary: raise ValueError(f'No PDF in advertised package {directory}')
+        href = f'notes/{name}/'
+        e.update(name=name, href=href, raw_title=title, title=plain(title), pkg=pkg,
+                 proof=local_proof, pdfs=pdfs, primary=primary)
+        for key in ('','/README.md'):
+            by_path[e['path']+key]=(href,'package-')
+        if local_proof: by_path[e['path']+'/'+local_proof]=(href,'proof-')
+        for pdf in pdfs: by_path[e['path']+'/'+pdf]=(href+pdf,'')
+    def rewrite(obj, location, namespace=''):
+        if isinstance(obj, list):
+            for node in obj: rewrite(node, location, namespace)
+        elif isinstance(obj, dict):
+            kind, c = obj.get('t'), obj.get('c')
+            if kind in ('Link','Image'):
+                u = c[2][0]
+                split = urlsplit(u)
+                if split.scheme and split.scheme.lower() not in ('https','http','mailto'):
+                    c[2][0]='#'
+                elif split.netloc and not split.scheme:
+                    c[2][0]='#'
+                else:
+                    p = repository_path(u)
+                    if split.scheme or split.netloc:
+                        pinned = re.match(re.escape(UPSTREAM) + r'/(?:tree|blob)/([0-9a-f]{40})/', u)
+                        path = p.rstrip('/') if p and not (pinned and pinned.group(1) != sha) else None
+                    elif p:
+                        path = posixpath.normpath(posixpath.join(posixpath.dirname(location), p.lstrip('/'))) if not p.startswith('/') else p.lstrip('/')
+                    else:
+                        path = location
+                    if path in by_path:
+                        dest, prefix = by_path[path]
+                        c[2][0]=base+dest+('#'+prefix+split.fragment if split.fragment else '')
+                    elif path is not None and not split.scheme and not split.netloc:
+                        if not p and split.fragment:
+                            c[2][0]='#'+namespace+split.fragment
+                        elif path=='README.md':
+                            c[2][0]=base+('#'+split.fragment if split.fragment else '')
+                        elif path.startswith('../'):
+                            c[2][0]='#'
+                        else:
+                            folder=(source/path).is_dir() or p.endswith('/')
+                            mode='tree' if folder else 'blob'
+                            origin=f'https://raw.githubusercontent.com/alexlegeartis/OpenSmallProblems/{sha}/' if kind=='Image' else f'{UPSTREAM}/{mode}/{sha}/'
+                            c[2][0]=origin+quote(path, safe='/')+('#'+split.fragment if split.fragment else '')
+            if kind=='Header':
+                c[0] = min(c[0]+1,6)
+                c[1][0] = namespace+c[1][0]
+            if kind in ('RawBlock','RawInline'): obj.clear(); obj.update(t='Null')
+            else:
+                for value in obj.values(): rewrite(value, location, namespace)
+        return obj
+    def rendered(node, location, namespace=''):
+        rewrite(node,location,namespace)
+        return pandoc('-f','json','-t','html5','--wrap=none',*(['--mathml'] if math else []),data=json.dumps(node, ensure_ascii=False))
+    def md(text, location='README.md', inline=False):
+        if not text: return ''
+        a=ast(text)
+        if inline:
+            for n in a['blocks']:
+                if n['t']=='Para': n['t']='Plain'
+        return rendered(a,location)
+    def title_html(e):
+        v={'pandoc-api-version':e['pkg']['pandoc-api-version'],'meta':{},
+           'blocks':[{'t':'Plain','c':e['raw_title']}]}
+        return rendered(v,e['path']+'/README.md').strip()
+    def page(label, url, body, meta=''):
+        return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
+          '<meta name="viewport" content="width=device-width, initial-scale=1">'
+          f'<title>{ESC(label)}</title><link rel="canonical" href="{ESC(url)}">'
+          f'<link rel="stylesheet" href="{ESC(base)}style.css">{meta}</head><body>'
+          '<a class="skip" href="#content">Skip to content</a><header class="masthead"><div class="wrap">'
+          f'<a class="brand" href="{ESC(base)}">OpenSmallProblems</a><a href="{UPSTREAM}">Repository ↗</a>'
+          '</div></header><main id="content" class="wrap">'+body+'</main>'
+          '<footer class="wrap">OpenSmallProblems · '
+          f'<a href="{UPSTREAM}/blob/{sha}/CITING.md">How to cite</a> · '
+          f'<a href="{UPSTREAM}/commit/{sha}">Source snapshot</a></footer></body></html>\n')
+    def save(p, data):
+        f=output/p
+        f.parent.mkdir(parents=True,exist_ok=True)
+        if isinstance(data,bytes): f.write_bytes(data)
+        else: f.write_text(data,encoding='utf-8')
+    areas=defaultdict(list)
+    for e in entries:
+        e['tt']=title_html(e)
+        e['summary_html']=md(e['summary'])
+        e['status_html']=md(e['status'])
+        e['problem_html']=md(e['problem'])
+        e['problem_plain']=plain(ast(e['problem'])['blocks']) if e['problem'] else ''
+        folder=e['path']
+        link=base+e['href']
+        pdf=link+e['primary']
+        origin=f'{UPSTREAM}/tree/{sha}/{folder}/'
+        year=YEAR.search(e['date'])
+        year=(year.group() if year else (YEAR.search((source/folder/'README.md').read_text(encoding='utf-8')) or [''])[0])
+        meta=f'<meta name="citation_title" content="{ESC(e["title"])}"><meta name="citation_author" content="{ESC(AUTHOR)}">'
+        if year: meta+=f'<meta name="citation_publication_date" content="{year}">'
+        meta+=f'<meta name="citation_pdf_url" content="{ESC(pdf)}"><meta name="description" content="{ESC(plain(ast(e["summary"] or e["status"])["blocks"]))}">'
+        e['pkg']['blocks']=[x for i,x in enumerate(e['pkg']['blocks']) if not(i==0 and x['t']=='Header')]
+        synopsis=rendered(e['pkg'],folder+'/README.md','package-')
+        if e['proof']:
+            content=ast((source/folder/e['proof']).read_text(encoding='utf-8'))
+            if content['blocks'] and content['blocks'][0]['t']=='Header': content['blocks'].pop(0)
+            proof=f'<section id="proof" class="prose"><h2>Proof and references</h2>{rendered(content,folder+"/"+e["proof"],"proof-")}</section>'
+        else:
+            proof=''
+        status=(f'<section class="scope" aria-label="Scope from the catalogue">{e["status_html"]}</section>'
+                if e['status_html'] and not e['support'] else '')
+        category=('Supporting example' if e['support'] else e['area'])
+        date=f' · {ESC(e["date"])}' if e['date'] else ''
+        body=(f'<article class="note"><a class="back" href="{ESC(base)}">← All notes</a>'
+              f'<p class="eyebrow">{ESC(category)}</p><h1>{e["tt"]}</h1>'
+              f'<p class="byline">{AUTHOR}{date}</p><nav class="actions" aria-label="Note resources">'
+              f'<a class="button" href="{ESC(pdf)}">Read PDF</a>'
+              f'<a href="{ESC(origin)}">Commit-pinned source ↗</a>'
+              f'<a href="{UPSTREAM}/blob/{sha}/CITATIONS.bib">BibTeX ↗</a></nav>'
+              f'{status}'
+              + (f'<section class="prose"><h2>Original problem</h2>{e["problem_html"]}</section>' if e['problem_html'] else '')
+              + f'<section class="prose"><h2>Result and scope</h2>{synopsis}</section>{proof}</article>')
+        save(e['href']+'index.html',page(e['title']+' | OpenSmallProblems',link,body,meta))
+        for filename in e['pdfs']:
+            data=(source/folder/filename).read_bytes()
+            if not data.startswith(b'%PDF-'): raise ValueError(f'Not a PDF: {folder}/{filename}')
+            save(e['href']+filename,data)
+        areas[e['area']].append(e)
+    sections=[]
+    for i,(area, group) in enumerate(areas.items()):
+        cards=[]
+        for e in group:
+            txt=e['summary_html'] or e['status_html']
+            cards.append(f'<article class="entry" data-note data-search="{ESC(e["problem_plain"])}"><div><h3><a href="{ESC(base+e["href"])}">{e["tt"]}</a></h3>'
+                         f'{txt}{e["status_html"] if e["summary_html"] else ""}</div>'
+                         f'<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" aria-label="Read PDF: {ESC(e["title"])}">PDF ↗</a></article>')
+        sections.append(f'<section class="area" id="area-{i}" data-area><h2>{ESC(area)}</h2>'+''.join(cards)+'</section>')
+    intro=(f'<div class="hero"><p class="eyebrow">Mathematical research notes</p><h1>OpenSmallProblems</h1>'
+           '<p>Proofs, counterexamples and reductions. Each note states what is proved and what remains open.</p>'
+           f'<p class="byline">Directed and curated by {AUTHOR} · {len(entries)} notes and examples</p></div>'
+           '<div class="tools"><label for="filter">Search the catalogue</label><input id="filter" type="search" placeholder="Search title, result or scope…" autocomplete="off">'
+           '<span id="count" aria-live="polite"></span></div>')
+    save('index.html',page('OpenSmallProblems | Mathematical research notes',base,intro+''.join(sections)+f'<script defer src="{ESC(base)}search.js"></script>'))
+    save('search.js',"""const f=document.querySelector('#filter'), c=document.querySelector('#count');const notes=[...document.querySelectorAll('[data-note]')],areas=[...document.querySelectorAll('[data-area]')];const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');const index=notes.map(n=>norm(n.textContent+' '+n.dataset.search+' '+n.closest('[data-area]').querySelector('h2').textContent));function update(){const q=norm(f.value).trim().split(/\\s+/);let count=0;notes.forEach((n,i)=>{n.hidden=!q.every(t=>index[i].includes(t));if(!n.hidden)count++;});areas.forEach(a=>a.hidden=!a.querySelector('[data-note]:not([hidden])'));c.textContent=q[0]?count+' matching '+(count===1?'entry':'entries'):'';}f.addEventListener('input',update);update();\n""")
+    save('style.css',Path(__file__).with_name('style.css').read_bytes())
+    save('.nojekyll','')
+    save('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {base}sitemap.xml\n')
+    urls=[base]+[base+e['href'] for e in entries]
+    save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join('<url><loc>'+xml(u)+'</loc></url>' for u in urls)+'</urlset>\n')
+    for p in output.rglob('*.html'):
+        parser=Check();parser.feed(p.read_text(encoding='utf-8'))
+        manifest[p.relative_to(output).as_posix()]=parser
+    count=0
+    for p,parser in manifest.items():
+        page_url=base+(p[:-10] if p.endswith('index.html') else p)
+        for ref in parser.refs:
+            u=urljoin(page_url,ref)
+            if not u.startswith(base): continue
+            s=urlsplit(u)
+            rel=unquote(s.path[len(urlsplit(base).path):])
+            q=rel+'index.html' if rel=='' or rel.endswith('/') else rel
+            if not(output/q).is_file(): raise ValueError(f'{p}: broken internal URL {ref}')
+            if s.fragment and q in manifest and unquote(s.fragment) not in manifest[q].ids: raise ValueError(f'{p}: broken anchor {ref}')
+            count+=1
+    print(f'{len(entries)} published packages; {len(manifest)} HTML pages, {count} internal links checked. Upstream {sha}.')
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--source',required=True,type=Path)
+    p.add_argument('--output',required=True,type=Path)
+    p.add_argument('--base-url',default='https://opensmallproblems.github.io/')
+    p.add_argument('--source-sha',help='Pinned upstream commit, when no .git is available')
+    p.add_argument('--plain-math',action='store_true',help='Emit TeX as readable text instead of native MathML')
+    a=p.parse_args()
+    base=a.base_url.rstrip('/')+'/'
+    uri=urlsplit(base)
+    if uri.scheme not in ('http','https') or not uri.netloc or uri.query or uri.fragment:
+        p.error('base URL must be an absolute website URL')
+    sha=a.source_sha or subprocess.check_output(['git','-C',str(a.source),'rev-parse','HEAD'],text=True).strip()
+    if not re.fullmatch(r'[0-9a-f]{40}',sha): p.error('source SHA must be a full Git commit')
+    if a.output.resolve()==a.source.resolve() or a.source.resolve() in a.output.resolve().parents:
+        p.error('output must be outside the source snapshot')
+    build(a.source,a.output,base,sha,not a.plain_math)
+
+if __name__=='__main__': main()

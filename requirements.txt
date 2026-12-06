@@ -1,0 +1,2 @@
+# Bundled Pandoc; no MathJax/CDN or client-side math dependencies.
+pypandoc_binary==1.15
