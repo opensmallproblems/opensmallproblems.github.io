@@ -2,7 +2,7 @@
 """Build a static scholarly catalogue from a checked-out public upstream repository."""
 import argparse, hashlib, html, json, os, posixpath, re, shutil, subprocess
 from collections import defaultdict
-from datetime import date as calendar_date
+from datetime import date as calendar_date, datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
@@ -208,6 +208,44 @@ def read_catalogue(md):
         raise ValueError('No advertised results found or duplicate permanent slug.')
     return result
 
+def catalogue_publications(source, sha, entries):
+    """First listing of each current note on the public upstream main lineage."""
+    if not (source/'.git').exists():
+        # A detached source archive can be rendered for offline previews.
+        return {}
+    def git(*args):
+        return subprocess.check_output(['git', '-C', str(source), *args], text=True)
+    if git('rev-parse', '--is-shallow-repository').strip() == 'true':
+        raise ValueError('Publication dates require a full upstream checkout.')
+    remaining = {e['path'].rstrip('/') for e in entries}
+    publications = {}
+    history = git('log', '--first-parent', '--full-history', '--reverse',
+                  '--format=%H%x09%ct', sha, '--', 'README.md')
+    for line in history.splitlines():
+        commit, timestamp = line.split('\t')
+        snapshot = git('show', commit + ':README.md')
+        for row in snapshot.splitlines():
+            if not row.startswith(('|', '- ')):
+                continue
+            for _, url in LINK.findall(row):
+                path = repository_path(url).rstrip('/')
+                if path in remaining:
+                    publications[path] = datetime.fromtimestamp(int(timestamp), tz=timezone.utc)
+                    remaining.remove(path)
+        if not remaining:
+            break
+    if remaining:
+        raise ValueError('Cannot find first listing: ' + ', '.join(sorted(remaining)))
+    return publications
+
+def posted_markup(moment):
+    if moment is None:
+        return ''
+    months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+    stamp = f'{moment.day} {months[moment.month-1]} {moment.year}, {moment:%H:%M} UTC'
+    return (f'<p class="posted">Posted <time datetime="{moment.isoformat(timespec="seconds")}">'
+            f'{stamp}</time></p>')
+
 class Check(HTMLParser):
     def __init__(self):
         super().__init__(); self.refs=[]; self.ids=set()
@@ -221,6 +259,7 @@ class Check(HTMLParser):
 
 def build(source, output, base, sha, math=True):
     entries = read_catalogue((source/'README.md').read_text(encoding='utf-8'))
+    publications = catalogue_publications(source, sha, entries)
     overview_dir = source/'overview'
     overview_meta = overview_dir/'edition.json'
     overview = (json.loads(overview_meta.read_text(encoding='utf-8'))
@@ -459,7 +498,10 @@ def build(source, output, base, sha, math=True):
     sections=[]
     for i,(area, group) in enumerate(areas.items()):
         cards=[]
-        for e in group:
+        # Unchanged catalogue order breaks ties; archive previews have no dates.
+        for e in sorted(group, key=lambda e: publications[e['path'].rstrip('/')].timestamp()
+                        if publications else 0, reverse=True):
+            posted = posted_markup(publications.get(e['path'].rstrip('/')))
             question = labelled_card_text(e['problem_html'], 'Question')
             answer = labelled_card_text(e['summary_html'], 'Answer')
             notes = e['status_html']
@@ -467,7 +509,7 @@ def build(source, output, base, sha, math=True):
             side = (f'<span class="result-kind" aria-label="Result type: {ESC(kind)}">{ESC(kind)}</span>'
                     if kind else '')
             cards.append(f'<article class="entry" data-note data-search="{ESC(e["problem_plain"])}"><div><h3><a href="{ESC(base+e["href"])}">{e["tt"]}</a></h3>'
-                         f'{question}<div>{answer}{notes}</div></div>'
+                         f'{posted}{question}<div>{answer}{notes}</div></div>'
                          f'<div class="entry-side">{side}\n<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" aria-label="Read PDF: {ESC(e["title"])}">PDF ↗</a></div></article>')
         sections.append(f'<section class="area" id="area-{i}" data-area><h2>{ESC(area)}</h2>'+''.join(cards)+'</section>')
     overview_link = (f'<p class="byline"><a href="{ESC(overview_url)}">Read the research overview</a></p>'

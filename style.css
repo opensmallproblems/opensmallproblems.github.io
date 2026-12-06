@@ -58,3 +58,6 @@
   .note-facts dt { height: 100%; padding-top: .85rem; }
   .note-facts dt:first-child { padding-top: .85rem; }
 }
+
+.entry p.posted { margin: 0 0 .45rem; color: var(--muted); font: .78rem/1.35 var(--ui); font-variant-numeric: tabular-nums; }
+.entry p.posted + p { color: inherit; font-size: inherit; }
