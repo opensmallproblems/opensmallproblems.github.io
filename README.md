@@ -20,6 +20,10 @@ python -m http.server --directory dist 8000
 The generated pages, sitemap and PDFs are not committed here. The website is
 the reading copy; each note links to its source and downloadable proof.
 
+## Lean badges
+
+The upstream `lean-status.json` explicitly lists fully checked notes (`mathlib` or `external`). Partial replays stay unbadged. Each badge links to the corresponding note’s Lean section; the build validates those links.
+
 ## Verify a publication
 
 After merging a note in the source repository, check that the live homepage lists

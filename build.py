@@ -314,6 +314,26 @@ def build(source, output, base, sha, math=True):
                 or 'work' not in record
                 or any(not isinstance(value, str) or not value.strip() for value in record.values())):
             raise ValueError(f'Invalid formalization note for {slug}')
+    lean_status_file = source/'lean-status.json'
+    lean_status = (json.loads(lean_status_file.read_text(encoding='utf-8'))
+                   if lean_status_file.is_file() and not lean_status_file.is_symlink() else {})
+    lean_badge_labels = {
+        'mathlib': 'Lean · Mathlib',
+        'external': 'Lean · Mathlib + external theorems',
+    }
+    if not isinstance(lean_status, dict) or any(
+            slug not in slugs or not isinstance(tier, str) or tier not in lean_badge_labels
+            for slug, tier in lean_status.items()):
+        raise ValueError('Invalid full-proof status in lean-status.json.')
+
+    def lean_badge(slug, href):
+        tier = lean_status.get(slug)
+        if not tier:
+            return ''
+        label = lean_badge_labels[tier]
+        return (f'<a class="lean-badge" data-lean-tier="{tier}" '
+                f'href="{ESC(base+href)}#lean-formalization">{ESC(label)}</a>')
+
     kind_file = source/'result-types.json'
     result_types = (json.loads(kind_file.read_text(encoding='utf-8'))
                     if kind_file.is_file() and not kind_file.is_symlink() else {})
@@ -573,7 +593,7 @@ def build(source, output, base, sha, math=True):
             question = labelled_card_text(e['problem_html'], 'Question')
             answer = labelled_card_text(e['summary_html'], 'Answer')
             notes = e['status_html']
-            side = classification(e['name'])
+            side = classification(e['name']) + lean_badge(e['name'], e['href'])
             cards.append(f'<article class="entry" data-note data-search="{ESC(e["problem_plain"])}"><div><h3><a href="{ESC(base+e["href"])}">{e["tt"]}</a></h3>'
                          f'{posted}{question}<div>{answer}{notes}</div></div>'
                          f'<div class="entry-side">{side}\n<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" aria-label="Read {ESC(e["pdf_label"])}: {ESC(e["pdf_title"])}">{ESC(e["pdf_label"])} ↗</a></div></article>')
@@ -625,13 +645,20 @@ def build(source, output, base, sha, math=True):
         )
         save('overview/index.html',page(overview['title'],overview_url,overview_body,meta))
         save('overview/'+pdfname,data)
+    lean_legend = (
+        '<p class="lean-legend"><strong>Lean verification.</strong> '
+        '<strong>Lean · Mathlib</strong>: the result is checked without external mathematical inputs. '
+        '<strong>Lean · Mathlib + external theorems</strong>: the whole argument is checked '
+        'from the named published theorems. Partial checks are not badged.</p>'
+        if lean_status else ''
+    )
     intro=(f'<div class="hero"><p class="eyebrow">Mathematical research notes</p><h1>OpenSmallProblems</h1>'
            '<p>Finding and solving small open problems in mathematics with OpenAI Dot.</p>'
            '<p>Proofs, counterexamples and reductions. Each note states what is proved and what remains open.</p>'
            f'<p class="byline">Directed and curated by {AUTHOR} · {len(entries)} notes and examples</p>{overview_link}</div>'
            f'{citation_section()}<div class="tools"><label for="filter">Search the catalogue</label><input id="filter" type="search" placeholder="Search title, result or scope…" autocomplete="off">'
            '<span id="count" aria-live="polite"></span></div>')
-    save('index.html',page('OpenSmallProblems | Mathematical research notes',base,intro+''.join(sections)+f'<script defer src="{ESC(base)}search.js"></script>'))
+    save('index.html',page('OpenSmallProblems | Mathematical research notes',base,intro+lean_legend+''.join(sections)+f'<script defer src="{ESC(base)}search.js"></script>'))
     save('search.js',"""const f=document.querySelector('#filter'), c=document.querySelector('#count');const notes=[...document.querySelectorAll('[data-note]')],areas=[...document.querySelectorAll('[data-area]')];const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');const index=notes.map(n=>norm(n.textContent+' '+n.dataset.search+' '+n.closest('[data-area]').querySelector('h2').textContent));function update(){const q=norm(f.value).trim().split(/\\s+/);let count=0;notes.forEach((n,i)=>{n.hidden=!q.every(t=>index[i].includes(t));if(!n.hidden)count++;});areas.forEach(a=>a.hidden=!a.querySelector('[data-note]:not([hidden])'));c.textContent=q[0]?count+' matching '+(count===1?'entry':'entries'):'';}f.addEventListener('input',update);update();\n""")
     save('citation.js',"const copyBibtex=document.querySelector('[data-copy-bibtex]');\nif(copyBibtex && navigator.clipboard?.writeText){\n  copyBibtex.hidden=false;\n  copyBibtex.addEventListener('click',async()=>{\n    const status=document.querySelector('[data-copy-status]');\n    try {\n      await navigator.clipboard.writeText(document.querySelector('#citation-bibtex').textContent);\n      status.textContent='Copied.';\n    } catch {\n      status.textContent='Copy was blocked. Select and copy the BibTeX below.';\n    }\n  });\n}\n")
     save('style.css',style_bytes)

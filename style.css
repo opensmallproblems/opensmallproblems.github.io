@@ -68,3 +68,18 @@
 @media (max-width: 640px) {
   .entry-side .result-classification { flex-direction: row; align-items: baseline; }
 }
+
+/* A full Lean check is separate from result kind and mathematical scope. */
+.lean-badge {
+  display: inline-block;
+  max-width: 100%;
+  padding: .2rem .48rem;
+  border: 1px solid #9eafbf;
+  border-radius: .24rem;
+  background: #eaf0f7;
+  color: #234568;
+  font: 650 .76rem/1.25 var(--ui);
+}
+.lean-badge[data-lean-tier="external"] { border-color: #aeb4be; background: #f1f2f4; color: #394d62; }
+.lean-badge:hover { background: #dde8f4; }
+.lean-legend { margin: -.55rem 0 1.3rem; max-width: 86ch; color: var(--muted); font: .82rem/1.5 var(--ui); }
