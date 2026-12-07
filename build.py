@@ -603,6 +603,7 @@ def build(source, output, base, sha, math=True):
         save('overview/index.html',page(overview['title'],overview_url,overview_body,meta))
         save('overview/'+pdfname,data)
     intro=(f'<div class="hero"><p class="eyebrow">Mathematical research notes</p><h1>OpenSmallProblems</h1>'
+           '<p>Finding and solving small open problems in mathematics with OpenAI Dot.</p>'
            '<p>Proofs, counterexamples and reductions. Each note states what is proved and what remains open.</p>'
            f'<p class="byline">Directed and curated by {AUTHOR} · {len(entries)} notes and examples</p>{overview_link}</div>'
            f'{citation_section()}<div class="tools"><label for="filter">Search the catalogue</label><input id="filter" type="search" placeholder="Search title, result or scope…" autocomplete="off">'
