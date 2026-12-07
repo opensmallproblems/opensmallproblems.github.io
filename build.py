@@ -343,6 +343,14 @@ def build(source, output, base, sha, math=True):
         href = f'notes/{name}/'
         e.update(name=name, href=href, raw_title=title, title=plain(title), pkg=pkg,
                  proof=local_proof, pdfs=pdfs, primary=primary)
+        pdf_meta_path = directory/'primary-pdf.json'
+        pdf_meta = (json.loads(pdf_meta_path.read_text(encoding='utf-8'))
+                    if pdf_meta_path.is_file() and not pdf_meta_path.is_symlink() else {})
+        if (not isinstance(pdf_meta, dict) or set(pdf_meta) - {'label', 'title'}
+                or any(not isinstance(v, str) or not v.strip() for v in pdf_meta.values())):
+            raise ValueError(f'Invalid primary PDF metadata in {directory}')
+        e['pdf_label'] = pdf_meta.get('label', 'PDF')
+        e['pdf_title'] = pdf_meta.get('title', plain(title))
         for key in ('','/README.md'):
             by_path[e['path']+key]=(href,'package-')
         if local_proof: by_path[e['path']+'/'+local_proof]=(href,'proof-')
@@ -476,7 +484,7 @@ def build(source, output, base, sha, math=True):
         origin=f'{UPSTREAM}/tree/{sha}/{folder}/'
         year=YEAR.search(e['date'])
         year=(year.group() if year else (YEAR.search((source/folder/'README.md').read_text(encoding='utf-8')) or [''])[0])
-        meta=f'<meta name="citation_title" content="{ESC(e["title"])}"><meta name="citation_author" content="{ESC(AUTHOR)}">'
+        meta=f'<meta name="citation_title" content="{ESC(e["pdf_title"])}"><meta name="citation_author" content="{ESC(AUTHOR)}">'
         if year: meta+=f'<meta name="citation_publication_date" content="{year}">'
         meta+=f'<meta name="citation_pdf_url" content="{ESC(pdf)}"><meta name="description" content="{ESC(plain(ast(e["summary"] or e["status"])["blocks"]))}">'
         e['pkg']['blocks']=[x for i,x in enumerate(e['pkg']['blocks']) if not(i==0 and x['t']=='Header')]
@@ -521,7 +529,7 @@ def build(source, output, base, sha, math=True):
         body=(f'<article class="note"><a class="back" href="{ESC(base)}">← All notes</a>'
               f'<p class="eyebrow">{ESC(category)}</p><h1>{e["tt"]}</h1>'
               f'<p class="byline">{AUTHOR}{date}</p><nav class="actions" aria-label="Note resources">'
-              f'<a class="button" href="{ESC(pdf)}">Read PDF</a>'
+              f'<a class="button" href="{ESC(pdf)}">Read {ESC(e["pdf_label"])}</a>'
               f'<a href="{ESC(origin)}">Commit-pinned source ↗</a>'
               '<a href="#citation">How to cite</a></nav>'
               f'{abstract_html}{status}'
@@ -553,7 +561,7 @@ def build(source, output, base, sha, math=True):
                     if kind else '')
             cards.append(f'<article class="entry" data-note data-search="{ESC(e["problem_plain"])}"><div><h3><a href="{ESC(base+e["href"])}">{e["tt"]}</a></h3>'
                          f'{posted}{question}<div>{answer}{notes}</div></div>'
-                         f'<div class="entry-side">{side}\n<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" aria-label="Read PDF: {ESC(e["title"])}">PDF ↗</a></div></article>')
+                         f'<div class="entry-side">{side}\n<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" aria-label="Read {ESC(e["pdf_label"])}: {ESC(e["pdf_title"])}">{ESC(e["pdf_label"])} ↗</a></div></article>')
         sections.append(f'<section class="area" id="area-{i}" data-area><h2>{ESC(area)}</h2>'+''.join(cards)+'</section>')
     overview_link = (f'<p class="byline"><a href="{ESC(overview_url)}">Read the research overview</a></p>'
                      if overview else '')
