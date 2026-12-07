@@ -5,7 +5,7 @@ is generated from the public [OpenSmallProblems notes](https://github.com/alexle
 Edit the research notes there rather than duplicating them here.
 
 The Pages workflow checks out the source repository and builds a static catalog.
-It runs on changes to this repository, checks the source every four hours, and
+It runs on changes to this repository, checks the source hourly, and
 can also be run manually from **Actions → Publish OpenSmallProblems → Run workflow**.
 No access token or custom domain is needed. The Pages source is **GitHub Actions**.
 
