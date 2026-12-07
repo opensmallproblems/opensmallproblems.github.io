@@ -19,3 +19,11 @@ python -m http.server --directory dist 8000
 
 The generated pages, sitemap and PDFs are not committed here. The website is
 the reading copy; each note links to its source and downloadable proof.
+
+## Verify a publication
+
+After merging a note in the source repository, check that the live homepage lists
+it and that the note page opens its PDF. The homepage’s **Source snapshot** link
+identifies the upstream commit that was actually built. If the scheduled run has
+not started yet, use the manual workflow rather than treating the Git push as a
+completed deployment.
