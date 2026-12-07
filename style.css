@@ -61,3 +61,10 @@
 
 .entry p.posted { margin: 0 0 .45rem; color: var(--muted); font: .78rem/1.35 var(--ui); font-variant-numeric: tabular-nums; }
 .entry p.posted + p { color: inherit; font-size: inherit; }
+
+.result-classification { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .55rem; }
+.result-limit { color: var(--muted); font: .77rem/1.4 var(--ui); }
+.entry-side .result-classification { flex-direction: column; align-items: flex-end; }
+@media (max-width: 640px) {
+  .entry-side .result-classification { flex-direction: row; align-items: baseline; }
+}

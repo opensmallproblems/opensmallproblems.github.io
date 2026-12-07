@@ -322,6 +322,22 @@ def build(source, output, base, sha, math=True):
             key not in slugs or not isinstance(val, str) or val not in kinds
             for key, val in result_types.items()):
         raise ValueError('Invalid result type in result-types.json.')
+    scope_file = source/'result-scopes.json'
+    result_scopes = (json.loads(scope_file.read_text(encoding='utf-8'))
+                     if scope_file.is_file() and not scope_file.is_symlink() else {})
+    if not isinstance(result_scopes, dict) or any(
+            key not in result_types or not isinstance(val, str) or not val.strip()
+            for key, val in result_scopes.items()):
+        raise ValueError('Invalid result scope in result-scopes.json.')
+
+    def classification(slug):
+        kind, limit = result_types.get(slug), result_scopes.get(slug)
+        if not kind:
+            return ''
+        label = f'<span class="result-kind" aria-label="Result type: {ESC(kind)}">{ESC(kind)}</span>'
+        if limit:
+            label += f'<span class="result-limit" aria-label="Scope: {ESC(limit)}">{ESC(limit)}</span>'
+        return f'<div class="result-classification">{label}</div>'
     overview_url = base+'overview/'
     collection_url = overview_url if overview else base
     manifest = {}
@@ -528,7 +544,8 @@ def build(source, output, base, sha, math=True):
         date=f' · {ESC(e["date"])}' if e['date'] else ''
         body=(f'<article class="note"><a class="back" href="{ESC(base)}">← All notes</a>'
               f'<p class="eyebrow">{ESC(category)}</p><h1>{e["tt"]}</h1>'
-              f'<p class="byline">{AUTHOR}{date}</p><nav class="actions" aria-label="Note resources">'
+              f'<p class="byline">{AUTHOR}{date}</p>{classification(e["name"])}'
+              '<nav class="actions" aria-label="Note resources">'
               f'<a class="button" href="{ESC(pdf)}">Read {ESC(e["pdf_label"])}</a>'
               f'<a href="{ESC(origin)}">Commit-pinned source ↗</a>'
               '<a href="#citation">How to cite</a></nav>'
@@ -556,9 +573,7 @@ def build(source, output, base, sha, math=True):
             question = labelled_card_text(e['problem_html'], 'Question')
             answer = labelled_card_text(e['summary_html'], 'Answer')
             notes = e['status_html']
-            kind = result_types.get(e['name'])
-            side = (f'<span class="result-kind" aria-label="Result type: {ESC(kind)}">{ESC(kind)}</span>'
-                    if kind else '')
+            side = classification(e['name'])
             cards.append(f'<article class="entry" data-note data-search="{ESC(e["problem_plain"])}"><div><h3><a href="{ESC(base+e["href"])}">{e["tt"]}</a></h3>'
                          f'{posted}{question}<div>{answer}{notes}</div></div>'
                          f'<div class="entry-side">{side}\n<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" aria-label="Read {ESC(e["pdf_label"])}: {ESC(e["pdf_title"])}">{ESC(e["pdf_label"])} ↗</a></div></article>')
