@@ -337,7 +337,7 @@ def build(source, output, base, sha, math=True):
     kind_file = source/'result-types.json'
     result_types = (json.loads(kind_file.read_text(encoding='utf-8'))
                     if kind_file.is_file() and not kind_file.is_symlink() else {})
-    kinds = {'Proof', 'Refutation', 'Reduction', 'Proof via reduction', 'Restricted proof', 'Finite verification', 'Example'}
+    kinds = {'Proof', 'Refutation', 'Reduction', 'Reformulation', 'Case reduction', 'Proof via reduction', 'Restricted proof', 'Finite verification', 'Example'}
     if not isinstance(result_types, dict) or any(
             key not in slugs or not isinstance(val, str) or val not in kinds
             for key, val in result_types.items()):
