@@ -83,3 +83,29 @@
 .lean-badge[data-lean-tier="external"] { border-color: #aeb4be; background: #f1f2f4; color: #394d62; }
 .lean-badge:hover { background: #dde8f4; }
 .lean-legend { margin: -.55rem 0 1.3rem; max-width: 86ch; color: var(--muted); font: .82rem/1.5 var(--ui); }
+
+/* Catalogue controls: one global list, topic filters, editorial significance. */
+.catalogue-controls{font:.9rem/1.45 var(--ui);padding:1rem 0 .9rem;border-top:1px solid var(--line)}
+.catalogue-controls[hidden],.catalogue .entry[hidden],#no-notes[hidden]{display:none}
+.catalogue-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(10.5rem,15rem);gap:.65rem 1rem}
+.catalogue-form label{display:grid;gap:.3rem;font-weight:640}
+.catalogue-form input,.catalogue-form select{width:100%;min-width:0;color:var(--ink);font:400 .9rem/1.35 var(--ui);padding:.5rem .65rem;border:1px solid #aeb8bf;background:#fff;border-radius:.25rem}
+.catalogue-control-tags{display:flex;flex-wrap:wrap;gap:.4rem .45rem;align-items:center;margin:.8rem 0 .3rem}
+.catalogue-control-tags>span{font-weight:640;margin-right:.2rem}
+.catalogue-tag,.catalogue-topic{border:1px solid #ccd3d4;border-radius:1rem;background:#fff;color:var(--accent);font:550 .79rem/1.35 var(--ui);max-width:100%;padding:.36rem .65rem;text-align:left;cursor:pointer}
+.catalogue-topic{padding:.2rem .5rem;font-size:.74rem}
+.catalogue-tag:hover,.catalogue-topic:hover{border-color:var(--accent)}
+.catalogue-tag[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+.catalogue-tag:focus-visible,.catalogue-topic:focus-visible,.catalogue-form select:focus-visible,.significance-key summary:focus-visible{outline:2px solid #295e99;outline-offset:3px}
+.catalogue-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .55rem;margin:.1rem 0 .52rem}
+.catalogue-meta .posted{margin:0}
+.catalogue-stars{font: .92rem/1.1 var(--ui);letter-spacing:.06em;white-space:nowrap;color:#805516}
+.catalogue-unrated{font:.74rem var(--ui);color:var(--muted)}
+.catalogue-controls #count,.catalogue-empty{font:.83rem/1.5 var(--ui);color:var(--muted)}
+.catalogue-controls #count{margin:.55rem 0 .1rem}
+.significance-key{margin:.3rem 0 .1rem;color:var(--muted);font-size:.83rem}
+.significance-key summary{cursor:pointer;color:var(--accent);width:fit-content}
+.significance-key p{margin:.35rem 0;max-width:85ch}
+.catalogue{margin:.65rem 0 2.5rem}
+.catalogue h2{margin:0 0 .58rem}
+@media(max-width:38rem){.catalogue-form{grid-template-columns:minmax(0,1fr)}.catalogue-tag{min-height:2rem}.catalogue-meta{gap:.3rem .38rem}}

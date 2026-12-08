@@ -24,6 +24,16 @@ the reading copy; each note links to its source and downloadable proof.
 
 The upstream `lean-status.json` explicitly lists fully checked notes (`mathlib` or `external`). Partial replays stay unbadged. Each badge links to the corresponding note’s Lean section; the build validates those links.
 
+## Homepage catalogue
+
+The default is global publication chronology, with a significance sort and single-area tag filters.
+Search, order and area can be shared with the catalogue URL. Equal significance falls back to date;
+entries without ratings sort below rated entries. The no-JavaScript reading order remains chronological.
+
+The 1–5 significance ratings in `catalogue.json` are editable editorial assessments, separate from
+the scope, proof type, and Lean badges. The externally hosted Rudin preprint links to the canonical
+arXiv record and PDF; its listing date is the arXiv submission timestamp.
+
 ## Verify a publication
 
 After merging a note in the source repository, check that the live homepage lists

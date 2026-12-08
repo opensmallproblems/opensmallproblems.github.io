@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Build a static scholarly catalogue from a checked-out public upstream repository."""
 import argparse, hashlib, html, json, os, posixpath, re, shutil, subprocess
-from collections import defaultdict
 from datetime import date as calendar_date, datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -506,7 +505,6 @@ def build(source, output, base, sha, math=True):
             f'<pre><code id="citation-bibtex">{ESC(bibtex)}</code></pre></details>'
             '</section>'
         )
-    areas=defaultdict(list)
     for e in entries:
         e['tt']=title_html(e)
         # Cards show the result without the original question; omit detached yes/no prefixes.
@@ -577,27 +575,68 @@ def build(source, output, base, sha, math=True):
             data=(source/folder/filename).read_bytes()
             if not data.startswith(b'%PDF-'): raise ValueError(f'Not a PDF: {folder}/{filename}')
             save(e['href']+filename,data)
-        areas[e['area']].append(e)
     def labelled_card_text(html_text, label):
         if not html_text: return ''
         if html_text.startswith('<p>'):
             return html_text.replace('<p>', f'<p><strong>{label}:</strong> ', 1)
         return f'<p><strong>{label}:</strong></p>' + html_text
-    sections=[]
-    for i,(area, group) in enumerate(areas.items()):
-        cards=[]
-        # Unchanged catalogue order breaks ties; archive previews have no dates.
-        for e in sorted(group, key=lambda e: publications[e['path'].rstrip('/')].timestamp()
-                        if publications else 0, reverse=True):
-            posted = posted_markup(publications.get(e['path'].rstrip('/')))
-            question = labelled_card_text(e['problem_html'], 'Question')
-            answer = labelled_card_text(e['summary_html'], 'Answer')
-            notes = e['status_html']
-            side = classification(e['name']) + lean_badge(e['name'], e['href'])
-            cards.append(f'<article class="entry" data-note data-search="{ESC(e["problem_plain"])}"><div><h3><a href="{ESC(base+e["href"])}">{e["tt"]}</a></h3>'
-                         f'{posted}{question}<div>{answer}{notes}</div></div>'
-                         f'<div class="entry-side">{side}\n<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" aria-label="Read {ESC(e["pdf_label"])}: {ESC(e["pdf_title"])}">{ESC(e["pdf_label"])} ↗</a></div></article>')
-        sections.append(f'<section class="area" id="area-{i}" data-area><h2>{ESC(area)}</h2>'+''.join(cards)+'</section>')
+
+    config = json.loads(Path(__file__).with_name('catalogue.json').read_text(encoding='utf-8'))
+    ratings = config['ratings']
+    if not isinstance(ratings, dict) or any(type(v) is not int or not 1 <= v <= 5 for v in ratings.values()):
+        raise ValueError('Significance ratings must be integers between 1 and 5.')
+    area_by_name = {}
+    records = []
+
+    def area_key(name):
+        return re.sub(r'[^a-z0-9]+', '-', name.casefold()).strip('-')
+
+    def record(slug, area, moment, date, title, question, answer, notes, side, search):
+        key = area_key(area)
+        if not key or (key in area_by_name and area_by_name[key] != area):
+            raise ValueError(f'Invalid or duplicate catalogue area key: {area}')
+        area_by_name[key] = area
+        rating = ratings.get(slug, 0)
+        stars = (f'<span class="catalogue-stars" role="img" aria-label="Significance {rating} out of 5">'
+                 f'<span aria-hidden="true">{"★"*rating}{"☆"*(5-rating)}</span></span>'
+                 if rating else '<span class="catalogue-unrated">Not rated</span>')
+        stamp = int(moment.timestamp()) if moment else 0
+        records.append((stamp, f'<article class="entry" data-note data-area="{ESC(key)}" '
+                        f'data-posted="{stamp}" data-significance="{rating}" data-search="{ESC(search)}">'
+                        f'<div><h3>{title}</h3><div class="catalogue-meta">{date}'
+                        f'<button class="catalogue-topic" type="button" data-card-area="{ESC(key)}" '
+                        f'aria-label="Filter by {ESC(area)}">{ESC(area)}</button>{stars}</div>'
+                        f'{labelled_card_text(question, "Question")}<div>{labelled_card_text(answer, "Answer")}{notes}</div></div>'
+                        f'<div class="entry-side">{side}</div></article>'))
+
+    for e in entries:
+        slug=e['name']
+        # Supporting examples use their field rather than a result-style label.
+        area = 'Probability and statistics' if e['support'] and e['path'].startswith('results/probability-and-statistics/') else e['area']
+        moment=publications.get(e['path'].rstrip('/'))
+        title=f'<a href="{ESC(base+e["href"])}">{e["tt"]}</a>'
+        side=classification(slug)+lean_badge(slug,e['href'])
+        side+=(f'<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" '
+               f'aria-label="Read {ESC(e["pdf_label"])}: {ESC(e["pdf_title"])}">{ESC(e["pdf_label"])} ↗</a>')
+        record(slug,area,moment,posted_markup(moment),title,e['problem_html'],e['summary_html'],e['status_html'],
+               side,e['problem_plain'])
+
+    for preprint in config.get('preprints', []):
+        slug=preprint['slug']
+        if slug in slugs or not all(urlsplit(preprint[k]).scheme == 'https' and urlsplit(preprint[k]).netloc
+                                    for k in ('url','pdf')):
+            raise ValueError(f'Invalid external catalogue entry: {slug}')
+        moment=datetime.fromisoformat(preprint['submitted'])
+        if moment.utcoffset() != timezone.utc.utcoffset(moment):
+            raise ValueError(f'Expected a UTC timestamp: {slug}')
+        date=posted_markup(moment).replace('Posted ', 'Submitted to arXiv ', 1)
+        record(slug,preprint['area'],moment,date,
+               f'<a href="{ESC(preprint["url"])}">{ESC(preprint["title"])} ↗</a>',
+               md(preprint['question']),md(preprint['answer']),md(preprint['scope']),
+               '<span class="result-kind" aria-label="Result type: Reduction">Reduction</span>'
+               f'<a class="pdf-link" href="{ESC(preprint["pdf"])}">PDF ↗</a>',preprint['title'])
+    cards=''.join(card for _, card in sorted(records, key=lambda r:r[0], reverse=True))
+
     overview_link = (f'<p class="byline"><a href="{ESC(overview_url)}">Read the research overview</a></p>'
                      if overview else '')
     if overview:
@@ -655,11 +694,35 @@ def build(source, output, base, sha, math=True):
     intro=(f'<div class="hero"><p class="eyebrow">Mathematical research notes</p><h1>OpenSmallProblems</h1>'
            '<p>Finding and solving small open problems in mathematics with OpenAI Dot.</p>'
            '<p>Proofs, counterexamples and reductions. Each note states what is proved and what remains open.</p>'
-           f'<p class="byline">Directed and curated by {AUTHOR} · {len(entries)} notes and examples</p>{overview_link}</div>'
-           f'{citation_section()}<div class="tools"><label for="filter">Search the catalogue</label><input id="filter" type="search" placeholder="Search title, result or scope…" autocomplete="off">'
-           '<span id="count" aria-live="polite"></span></div>')
-    save('index.html',page('OpenSmallProblems | Mathematical research notes',base,intro+lean_legend+''.join(sections)+f'<script defer src="{ESC(base)}search.js"></script>'))
-    save('search.js',"""const f=document.querySelector('#filter'), c=document.querySelector('#count');const notes=[...document.querySelectorAll('[data-note]')],areas=[...document.querySelectorAll('[data-area]')];const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');const index=notes.map(n=>norm(n.textContent+' '+n.dataset.search+' '+n.closest('[data-area]').querySelector('h2').textContent));function update(){const q=norm(f.value).trim().split(/\\s+/);let count=0;notes.forEach((n,i)=>{n.hidden=!q.every(t=>index[i].includes(t));if(!n.hidden)count++;});areas.forEach(a=>a.hidden=!a.querySelector('[data-note]:not([hidden])'));c.textContent=q[0]?count+' matching '+(count===1?'entry':'entries'):'';}f.addEventListener('input',update);update();\n""")
+           f'<p class="byline">Directed and curated by {AUTHOR} · {len(records)} entries</p>{overview_link}</div>')
+    chips = '<button class="catalogue-tag" type="button" data-filter-area="" aria-pressed="true">All areas</button>'
+    for key, label in area_by_name.items():
+        chips += (f'<button class="catalogue-tag" type="button" data-filter-area="{ESC(key)}" '
+                  f'aria-pressed="false">{ESC(label)}</button>')
+    controls = (
+        '<div id="catalogue-controls" class="catalogue-controls" hidden>'
+        '<div class="catalogue-form"><label for="filter">Search the catalogue'
+        '<input id="filter" type="search" placeholder="Search title, result or scope…" autocomplete="off"></label>'
+        '<label for="catalogue-order">Sort by<select id="catalogue-order">'
+        '<option value="newest">Newest first</option><option value="significance">Significance</option>'
+        '</select></label></div>'
+        f'<div class="catalogue-control-tags" role="group" aria-label="Filter by mathematical area"><span>Areas</span>{chips}</div>'
+        '<details class="significance-key"><summary>How significance is rated</summary>'
+        '<p>Editorial scale: 1 supporting or narrowly scoped; 2 substantive but limited; '
+        '3 broadly useful result; 4 standout advance; 5 landmark result. '
+        'Stars describe significance, not whether a result is unconditional or formally verified.</p></details>'
+        '<p id="count" role="status"></p></div>'
+    )
+    catalogue_script=Path(__file__).with_name('catalogue.js').read_bytes()
+    catalogue_version=hashlib.sha256(catalogue_script).hexdigest()[:12]
+    listing=('<section id="catalogue" class="catalogue" aria-labelledby="catalogue-title">'
+             '<h2 id="catalogue-title">Results</h2>'
+             '<p id="no-notes" class="catalogue-empty" hidden>No results match these filters.</p>'
+             +cards+'</section>')
+    save('index.html',page('OpenSmallProblems | Mathematical research notes',base,
+                           intro+controls+listing+lean_legend+citation_section()
+                           +f'<script defer src="{ESC(base)}catalogue.js?v={catalogue_version}"></script>'))
+    save('catalogue.js',catalogue_script)
     save('citation.js',"const copyBibtex=document.querySelector('[data-copy-bibtex]');\nif(copyBibtex && navigator.clipboard?.writeText){\n  copyBibtex.hidden=false;\n  copyBibtex.addEventListener('click',async()=>{\n    const status=document.querySelector('[data-copy-status]');\n    try {\n      await navigator.clipboard.writeText(document.querySelector('#citation-bibtex').textContent);\n      status.textContent='Copied.';\n    } catch {\n      status.textContent='Copy was blocked. Select and copy the BibTeX below.';\n    }\n  });\n}\n")
     save('style.css',style_bytes)
     save('.nojekyll','')
