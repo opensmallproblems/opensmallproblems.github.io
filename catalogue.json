@@ -88,7 +88,8 @@
     "vojta-ruzsa-divisors": 3,
     "weighted-k33-free-graphs": 2,
     "weighted-sidon-sets": 2,
-    "abc-square-implies-primitive-jesmanowicz": 3
+    "abc-square-implies-primitive-jesmanowicz": 3,
+    "sierksma-all-orders-affine-bound": 3
   },
   "preprints": [
     {
