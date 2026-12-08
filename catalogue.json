@@ -84,7 +84,8 @@
     "vojta-erdos-powerful-gap": 3,
     "weighted-k33-free-graphs": 2,
     "weighted-sidon-sets": 2,
-    "vojta-ruzsa-divisors": 3
+    "vojta-ruzsa-divisors": 3,
+    "vojta-cilleruelo-granville-short-arcs": 3
   },
   "preprints": [
     {
@@ -104,6 +105,7 @@
     "rudin-from-abc": "Would become unconditional if the announced proof of classical abc is confirmed.",
     "vojta-erdos-powerful-gap": "Would become unconditional if the announced proof of truncated Vojta over ℚ is confirmed.",
     "vojta-ruzsa-divisors": "Would become unconditional if the announced proof of truncated Vojta over ℚ is confirmed.",
-    "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains."
+    "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains.",
+    "vojta-cilleruelo-granville-short-arcs": "Would become unconditional if the announced proof of truncated Vojta over ℚ(i) is confirmed."
   }
 }
