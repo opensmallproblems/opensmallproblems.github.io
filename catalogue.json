@@ -95,7 +95,8 @@
     "paley-primitive-roots-sumsets": 3,
     "abc-cramer-erdos-smooth-runs": 2,
     "harmonic-distance-turan": 2,
-    "hardy-littlewood-consecutive-prime-progressions": 2
+    "hardy-littlewood-consecutive-prime-progressions": 2,
+    "erdos-982-convex-decagons": 2
   },
   "preprints": [
     {
