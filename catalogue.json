@@ -93,7 +93,8 @@
     "erdos-szemeredi-balanced-sieve-equality": 2,
     "schneider-difference-body-three-dimensions": 3,
     "paley-primitive-roots-sumsets": 3,
-    "abc-cramer-erdos-smooth-runs": 2
+    "abc-cramer-erdos-smooth-runs": 2,
+    "harmonic-distance-turan": 2
   },
   "preprints": [
     {
