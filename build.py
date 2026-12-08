@@ -505,6 +505,22 @@ def build(source, output, base, sha, math=True):
             f'<pre><code id="citation-bibtex">{ESC(bibtex)}</code></pre></details>'
             '</section>'
         )
+    config = json.loads(Path(__file__).with_name('catalogue.json').read_text(encoding='utf-8'))
+    dependencies = config.get('announced_dependencies', {})
+    expected_slugs = slugs | {p['slug'] for p in config.get('preprints', [])}
+    if not isinstance(dependencies, dict) or any(
+        k not in expected_slugs or not isinstance(v, str) or not v.strip()
+        for k, v in dependencies.items()
+    ):
+        raise ValueError('Invalid announced dependency in catalogue.json.')
+
+    def announced_dependency(slug):
+        if slug not in dependencies:
+            return ''
+        return (f'<p class="announced-dependency">{ESC(dependencies[slug])} '
+                '<a href="https://www.math.uwaterloo.ca/~mrubinst/alpoge_41_statements/">'
+                'Alpöge archive: statements only</a>.</p>')
+
     for e in entries:
         e['tt']=title_html(e)
         # Cards show the result without the original question; omit detached yes/no prefixes.
@@ -569,7 +585,7 @@ def build(source, output, base, sha, math=True):
               '<a href="#citation">How to cite</a></nav>'
               f'{abstract_html}{status}'
               + (f'<section class="prose"><h2>Original problem</h2>{e["problem_html"]}</section>' if e['problem_html'] else '')
-              + f'<section class="prose"><h2>Result and scope</h2>{synopsis}{lean_scope}</section>{proof}{lean_appendix}{citation_section(e)}</article>')
+              + f'<section class="prose"><h2>Result and scope</h2>{synopsis}{announced_dependency(e["name"])}{lean_scope}</section>{proof}{lean_appendix}{citation_section(e)}</article>')
         save(e['href']+'index.html',page(e['title']+' | OpenSmallProblems',link,body,meta))
         for filename in e['pdfs']:
             data=(source/folder/filename).read_bytes()
@@ -581,7 +597,6 @@ def build(source, output, base, sha, math=True):
             return html_text.replace('<p>', f'<p><strong>{label}:</strong> ', 1)
         return f'<p><strong>{label}:</strong></p>' + html_text
 
-    config = json.loads(Path(__file__).with_name('catalogue.json').read_text(encoding='utf-8'))
     ratings = config['ratings']
     if not isinstance(ratings, dict) or any(type(v) is not int or not 1 <= v <= 5 for v in ratings.values()):
         raise ValueError('Significance ratings must be integers between 1 and 5.')
@@ -607,7 +622,8 @@ def build(source, output, base, sha, math=True):
                         f'<button class="catalogue-topic" type="button" data-card-area="{ESC(key)}" '
                         f'aria-label="Filter by {ESC(area)}">{ESC(area)}</button>{stars}</div>'
                         f'<div class="entry-text">{labelled_card_text(question, "Question")}{labelled_card_text(answer, "Answer")}'
-                        +(f'<div class="entry-scope">{notes}</div>' if notes else '')+'</div></div>'
+                        +(f'<div class="entry-scope">{notes}</div>' if notes else '')
+                        +announced_dependency(slug)+'</div></div>'
                         +f'<div class="entry-side">{side}</div></article>'))
 
     for e in entries:

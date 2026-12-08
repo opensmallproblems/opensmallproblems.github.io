@@ -99,5 +99,11 @@
       "scope": "Conditional proof of the original Rudin bound; not the strong conjecture.",
       "lean": "https://github.com/alexlegeartis/RudinConjecture/tree/cf80b3fe137d004675a69ae360ed6f1a9cf80534/lean"
     }
-  ]
+  ],
+  "announced_dependencies": {
+    "rudin-from-abc": "Would become unconditional if the announced proof of classical abc is confirmed.",
+    "vojta-erdos-powerful-gap": "Would become unconditional if the announced proof of truncated Vojta over ℚ is confirmed.",
+    "vojta-ruzsa-divisors": "Would become unconditional if the announced proof of truncated Vojta over ℚ is confirmed.",
+    "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains."
+  }
 }

@@ -123,3 +123,6 @@
   .catalogue .entry{grid-template-columns:minmax(0,1fr);gap:.6rem}
   .catalogue .entry-side .result-kind,.catalogue .entry-side .lean-badge{text-align:left}
 }
+
+/* Conditional note, kept with the result text rather than in the badge rail. */
+.prose .announced-dependency,.catalogue .entry-text .announced-dependency{color:var(--muted);font:.84rem/1.45 var(--ui);margin:.48rem 0 0;max-width:84ch}
