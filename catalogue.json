@@ -18,6 +18,7 @@
     "circumscribed-cylinder-maximin-counterexample": 2,
     "conway-thrackle-curvature-bound": 2,
     "css-discrete-surface-area": 3,
+    "css-weighted-tetrahedron-projections": 3,
     "cubic-uniformly-discrete-three-grid-forest": 1,
     "distance-variance-spherical-shells": 3,
     "dynamical-lang-implies-elliptic-lang": 2,
@@ -68,6 +69,7 @@
     "renyi-locally-perfect": 2,
     "rudin-from-abc": 4,
     "seymour-even-faithful-circuit-cover": 2,
+    "sierksma-prime-logarithmic-bound": 3,
     "smooth-fourfold-nonintegral-adjoint": 2,
     "sphere-prefix-optimal-distance": 2,
     "split-order-arithmetic-chaos": 2,
@@ -81,12 +83,11 @@
     "typical-induced-c6-chromatic-gap": 2,
     "typical-k2t-free-graphs": 2,
     "ulam-words-exponential-growth": 2,
-    "vojta-erdos-powerful-gap": 3,
-    "weighted-k33-free-graphs": 2,
-    "weighted-sidon-sets": 2,
-    "vojta-ruzsa-divisors": 3,
     "vojta-cilleruelo-granville-short-arcs": 3,
-    "css-weighted-tetrahedron-projections": 3
+    "vojta-erdos-powerful-gap": 3,
+    "vojta-ruzsa-divisors": 3,
+    "weighted-k33-free-graphs": 2,
+    "weighted-sidon-sets": 2
   },
   "preprints": [
     {
