@@ -90,7 +90,8 @@
     "weighted-sidon-sets": 2,
     "abc-square-implies-primitive-jesmanowicz": 3,
     "sierksma-all-orders-affine-bound": 3,
-    "erdos-szemeredi-balanced-sieve-equality": 2
+    "erdos-szemeredi-balanced-sieve-equality": 2,
+    "schneider-difference-body-three-dimensions": 3
   },
   "preprints": [
     {
