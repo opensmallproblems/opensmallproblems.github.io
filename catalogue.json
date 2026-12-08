@@ -85,7 +85,8 @@
     "weighted-k33-free-graphs": 2,
     "weighted-sidon-sets": 2,
     "vojta-ruzsa-divisors": 3,
-    "vojta-cilleruelo-granville-short-arcs": 3
+    "vojta-cilleruelo-granville-short-arcs": 3,
+    "css-weighted-tetrahedron-projections": 3
   },
   "preprints": [
     {
