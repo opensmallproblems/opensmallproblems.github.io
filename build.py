@@ -626,17 +626,20 @@ def build(source, output, base, sha, math=True):
     for preprint in config.get('preprints', []):
         slug=preprint['slug']
         if slug in slugs or not all(urlsplit(preprint[k]).scheme == 'https' and urlsplit(preprint[k]).netloc
-                                    for k in ('url','pdf')):
+                                    for k in ('url','pdf', *(['lean'] if 'lean' in preprint else []))):
             raise ValueError(f'Invalid external catalogue entry: {slug}')
         moment=datetime.fromisoformat(preprint['submitted'])
         if moment.utcoffset() != timezone.utc.utcoffset(moment):
             raise ValueError(f'Expected a UTC timestamp: {slug}')
         date=posted_markup(moment).replace('Posted ', 'Submitted to arXiv ', 1)
+        preprint_lean = (f'<a class="lean-badge" data-lean-tier="mathlib" '
+                         f'href="{ESC(preprint["lean"])}">Lean · Mathlib</a>'
+                         if preprint.get('lean') else '')
         record(slug,preprint['area'],moment,date,
                f'<a href="{ESC(preprint["url"])}">{ESC(preprint["title"])} ↗</a>',
                md(preprint['question']),md(preprint['answer']),md(preprint['scope']),
                '<span class="result-kind" aria-label="Result type: Reduction">Reduction</span>'
-               f'<a class="pdf-link" href="{ESC(preprint["pdf"])}">PDF ↗</a>',preprint['title'])
+               +preprint_lean+f'<a class="pdf-link" href="{ESC(preprint["pdf"])}">PDF ↗</a>',preprint['title'])
     cards=''.join(card for _, card in sorted(records, key=lambda r:r[0], reverse=True))
 
     overview_link = (f'<p class="byline"><a href="{ESC(overview_url)}">Read the research overview</a></p>'

@@ -17,6 +17,7 @@
     "caccetta-haggkvist-robust-domination": 2,
     "circumscribed-cylinder-maximin-counterexample": 2,
     "conway-thrackle-curvature-bound": 2,
+    "css-discrete-surface-area": 3,
     "cubic-uniformly-discrete-three-grid-forest": 1,
     "distance-variance-spherical-shells": 3,
     "dynamical-lang-implies-elliptic-lang": 2,
@@ -94,7 +95,8 @@
       "submitted": "2026-11-27T16:56:11+00:00",
       "question": "How many squares can a length-$N$ arithmetic progression of nonzero common difference contain?",
       "answer": "Classical $abc$ implies a uniform $O(\\sqrt{N})$ upper bound, independent of the initial term and common difference.",
-      "scope": "Conditional proof of the original Rudin bound; not the strong conjecture."
+      "scope": "Conditional proof of the original Rudin bound; not the strong conjecture.",
+      "lean": "https://github.com/alexlegeartis/RudinConjecture/tree/cf80b3fe137d004675a69ae360ed6f1a9cf80534/lean"
     }
   ]
 }
