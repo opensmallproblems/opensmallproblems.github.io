@@ -30,8 +30,10 @@ The default is global publication chronology, with a significance sort and singl
 Search, order and area can be shared with the catalogue URL. Equal significance falls back to date;
 entries without ratings sort below rated entries. The no-JavaScript reading order remains chronological.
 
-The 1–5 significance ratings in `catalogue.json` are editable editorial assessments, separate from
-the scope, proof type, and Lean badges. The externally hosted Rudin preprint links to the canonical
+The 1–5 significance ratings in `catalogue.json` are subjective editorial assessments, separate from
+scope, proof type, and Lean badges. Reserve three stars for a major advance over the previous
+result or a substantial open question settled. Proximity to the conjectured value alone is not a
+reason for a high score. The externally hosted Rudin preprint links to the canonical
 arXiv record and PDF; its listing date is the arXiv submission timestamp.
 
 ## Verify a publication

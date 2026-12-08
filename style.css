@@ -109,3 +109,17 @@
 .catalogue{margin:.65rem 0 2.5rem}
 .catalogue h2{margin:0 0 .58rem}
 @media(max-width:38rem){.catalogue-form{grid-template-columns:minmax(0,1fr)}.catalogue-tag{min-height:2rem}.catalogue-meta{gap:.3rem .38rem}}
+
+/* Scope belongs with the answer, not in the compact classification rail. */
+.catalogue .entry{grid-template-columns:minmax(0,1fr) minmax(7rem,9.25rem);gap:.8rem 1.5rem}
+.entry-content,.entry-text{min-width:0}
+.catalogue .entry h3{text-wrap:balance;width:fit-content;max-width:100%}
+.catalogue .entry-text p{max-width:82ch;color:var(--ink);font-size:inherit;overflow-wrap:anywhere}
+.catalogue .entry-scope p{color:var(--muted);font-size:.94rem}
+.catalogue .entry-side .result-classification{max-width:100%}
+.catalogue .entry-side .result-kind{text-align:right;overflow-wrap:anywhere}
+.catalogue .entry-side .lean-badge{text-align:right}
+@media(max-width:640px){
+  .catalogue .entry{grid-template-columns:minmax(0,1fr);gap:.6rem}
+  .catalogue .entry-side .result-kind,.catalogue .entry-side .lean-badge{text-align:left}
+}

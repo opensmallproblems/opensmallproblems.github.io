@@ -349,12 +349,12 @@ def build(source, output, base, sha, math=True):
             for key, val in result_scopes.items()):
         raise ValueError('Invalid result scope in result-scopes.json.')
 
-    def classification(slug):
+    def classification(slug, *, include_scope=True):
         kind, limit = result_types.get(slug), result_scopes.get(slug)
         if not kind:
             return ''
         label = f'<span class="result-kind" aria-label="Result type: {ESC(kind)}">{ESC(kind)}</span>'
-        if limit:
+        if limit and include_scope:
             label += f'<span class="result-limit" aria-label="Scope: {ESC(limit)}">{ESC(limit)}</span>'
         return f'<div class="result-classification">{label}</div>'
     overview_url = base+'overview/'
@@ -603,11 +603,12 @@ def build(source, output, base, sha, math=True):
         stamp = int(moment.timestamp()) if moment else 0
         records.append((stamp, f'<article class="entry" data-note data-area="{ESC(key)}" '
                         f'data-posted="{stamp}" data-significance="{rating}" data-search="{ESC(search)}">'
-                        f'<div><h3>{title}</h3><div class="catalogue-meta">{date}'
+                        f'<div class="entry-content"><h3>{title}</h3><div class="catalogue-meta">{date}'
                         f'<button class="catalogue-topic" type="button" data-card-area="{ESC(key)}" '
                         f'aria-label="Filter by {ESC(area)}">{ESC(area)}</button>{stars}</div>'
-                        f'{labelled_card_text(question, "Question")}<div>{labelled_card_text(answer, "Answer")}{notes}</div></div>'
-                        f'<div class="entry-side">{side}</div></article>'))
+                        f'<div class="entry-text">{labelled_card_text(question, "Question")}{labelled_card_text(answer, "Answer")}'
+                        +(f'<div class="entry-scope">{notes}</div>' if notes else '')+'</div></div>'
+                        +f'<div class="entry-side">{side}</div></article>'))
 
     for e in entries:
         slug=e['name']
@@ -615,10 +616,11 @@ def build(source, output, base, sha, math=True):
         area = 'Probability and statistics' if e['support'] and e['path'].startswith('results/probability-and-statistics/') else e['area']
         moment=publications.get(e['path'].rstrip('/'))
         title=f'<a href="{ESC(base+e["href"])}">{e["tt"]}</a>'
-        side=classification(slug)+lean_badge(slug,e['href'])
+        side=classification(slug, include_scope=False)+lean_badge(slug,e['href'])
         side+=(f'<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" '
                f'aria-label="Read {ESC(e["pdf_label"])}: {ESC(e["pdf_title"])}">{ESC(e["pdf_label"])} ↗</a>')
-        record(slug,area,moment,posted_markup(moment),title,e['problem_html'],e['summary_html'],e['status_html'],
+        card_scope = e['status_html'] or (md(result_scopes[slug]) if slug in result_scopes else '')
+        record(slug,area,moment,posted_markup(moment),title,e['problem_html'],e['summary_html'],card_scope,
                side,e['problem_plain'])
 
     for preprint in config.get('preprints', []):
@@ -708,9 +710,9 @@ def build(source, output, base, sha, math=True):
         '</select></label></div>'
         f'<div class="catalogue-control-tags" role="group" aria-label="Filter by mathematical area"><span>Areas</span>{chips}</div>'
         '<details class="significance-key"><summary>How significance is rated</summary>'
-        '<p>Editorial scale: 1 supporting or narrowly scoped; 2 substantive but limited; '
-        '3 broadly useful result; 4 standout advance; 5 landmark result. '
-        'Stars describe significance, not whether a result is unconditional or formally verified.</p></details>'
+        '<p>Subjective editorial scale: 1 supporting or narrowly scoped; 2 substantive but limited; '
+        '3 major improvement over the previous result or a substantial open question settled; 4 standout advance; 5 landmark result. '
+        'Ratings reflect the advance over prior work, not proximity to a conjectured value or proof status.</p></details>'
         '<p id="count" role="status"></p></div>'
     )
     catalogue_script=Path(__file__).with_name('catalogue.js').read_bytes()
