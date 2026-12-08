@@ -94,7 +94,8 @@
     "schneider-difference-body-three-dimensions": 3,
     "paley-primitive-roots-sumsets": 3,
     "abc-cramer-erdos-smooth-runs": 2,
-    "harmonic-distance-turan": 2
+    "harmonic-distance-turan": 2,
+    "hardy-littlewood-consecutive-prime-progressions": 2
   },
   "preprints": [
     {
