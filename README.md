@@ -24,6 +24,8 @@ the reading copy; each note links to its source and downloadable proof.
 
 The upstream `lean-status.json` explicitly lists fully checked notes (`mathlib` or `external`). Partial replays stay unbadged. If a revision strengthens the main theorem, a replay of the earlier version stays linked in the proof notes, but it does not earn a full-proof badge for the revision. Each badge links to the corresponding note’s Lean section; the build validates those links.
 
+“Mathlib + external” marks a complete proof from the mathematical inputs named on the note page. It does not change whether the result is conditional: for example, the updated [smooth-run and binomial bounds](https://opensmallproblems.github.io/notes/abc-cramer-erdos-smooth-runs/#lean-formalization) still depend on the stated prime-gap hypothesis.
+
 ## Homepage catalogue
 
 The default is global publication chronology, with a significance sort and single-area tag filters.
