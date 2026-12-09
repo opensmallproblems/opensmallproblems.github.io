@@ -22,6 +22,7 @@
     "css-discrete-surface-area": 3,
     "css-weighted-tetrahedron-projections": 3,
     "cubic-uniformly-discrete-three-grid-forest": 1,
+    "convex-heilbronn-square-rounding-deficit": 2,
     "distance-variance-spherical-shells": 3,
     "dynamical-lang-implies-elliptic-lang": 2,
     "elliott-halberstam-murty-murty": 2,
