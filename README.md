@@ -24,6 +24,8 @@ the reading copy; each note links to its source and downloadable proof.
 
 The upstream `lean-status.json` explicitly lists fully checked notes (`mathlib` or `external`). Partial replays stay unbadged. If a revision strengthens the main theorem, a replay of the earlier version stays linked in the proof notes, but it does not earn a full-proof badge for the revision. Each badge links to the corresponding note’s Lean section; the build validates those links. A replay may fully verify a named family within a note without covering its other theorems. The [Borsuk note](https://opensmallproblems.github.io/notes/borsuk-upper-bounds/#lean-formalization), for example, has a Mathlib-only badge after the Jung–Lassak placement was proved in the same replay.
 
+The [Green Problem 25 note](https://opensmallproblems.github.io/notes/green25-monochromatic-sums/#lean-formalization) has a Mathlib-only replay of every claimed tradeoff, including the asymptotic color count. The badge certifies the theorem in the note, not a matching lower bound for the open problem.
+
 “Mathlib + external” marks a complete proof from the mathematical inputs named on the note page. It does not change whether the result is conditional: for example, the updated [smooth-run and binomial bounds](https://opensmallproblems.github.io/notes/abc-cramer-erdos-smooth-runs/#lean-formalization) still depend on the stated prime-gap hypothesis.
 
 ## Homepage catalogue
