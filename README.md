@@ -22,7 +22,7 @@ the reading copy; each note links to its source and downloadable proof.
 
 ## Lean badges
 
-The upstream `lean-status.json` explicitly lists fully checked notes (`mathlib` or `external`). Partial replays stay unbadged. Each badge links to the corresponding note’s Lean section; the build validates those links.
+The upstream `lean-status.json` explicitly lists fully checked notes (`mathlib` or `external`). Partial replays stay unbadged. If a revision strengthens the main theorem, a replay of the earlier version stays linked in the proof notes, but it does not earn a full-proof badge for the revision. Each badge links to the corresponding note’s Lean section; the build validates those links.
 
 ## Homepage catalogue
 
