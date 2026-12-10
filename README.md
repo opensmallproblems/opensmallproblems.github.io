@@ -28,6 +28,8 @@ The [Green Problem 25 note](https://opensmallproblems.github.io/notes/green25-mo
 
 “Mathlib + external” marks a complete proof from the mathematical inputs named on the note page. It does not change whether the result is conditional: for example, the updated [smooth-run and binomial bounds](https://opensmallproblems.github.io/notes/abc-cramer-erdos-smooth-runs/#lean-formalization) still depend on the stated prime-gap hypothesis.
 
+The [Marcus rank-two note](https://opensmallproblems.github.io/notes/marcus-block-permanent-rank-two/#lean-formalization) has a complete Lean replay from the small-block cases of Tubbenhauer’s Theorem 1A.1. The proof checks the reduction of a complex positive semidefinite matrix of rank at most two to its Gram representation.
+
 ## Homepage catalogue
 
 The default is global publication chronology, with a significance sort and single-area tag filters.
