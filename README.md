@@ -51,3 +51,5 @@ it and that the note page opens its PDF. The homepage’s **Source snapshot** li
 identifies the upstream commit that was actually built. If the scheduled run has
 not started yet, use the manual workflow rather than treating the Git push as a
 completed deployment.
+
+The [planar converse-plank note](https://opensmallproblems.github.io/notes/planar-converse-plank-bound/#lean-formalization) has a Mathlib-only proof of the finite covering theorem at the exact threshold, including equality, with the original widths and orientations.
