@@ -30,6 +30,8 @@ The [Green Problem 25 note](https://opensmallproblems.github.io/notes/green25-mo
 
 The [Marcus rank-two note](https://opensmallproblems.github.io/notes/marcus-block-permanent-rank-two/#lean-formalization) has a complete Lean replay from the small-block cases of Tubbenhauer’s Theorem 1A.1. The proof checks the reduction of a complex positive semidefinite matrix of rank at most two to its Gram representation.
 
+The [Erdős–Szemerédi note](https://opensmallproblems.github.io/notes/erdos-szemeredi-balanced-sieve-equality/#lean-formalization) verifies both prime partitions, including a single fixed partition along an increasing sequence, from the prime number theorem and Mertens's estimates.
+
 ## Homepage catalogue
 
 The default is global publication chronology, with a significance sort and single-area tag filters.
