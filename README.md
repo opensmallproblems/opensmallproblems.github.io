@@ -62,4 +62,4 @@ The [convex Heilbronn note](https://opensmallproblems.github.io/notes/convex-hei
 
 The [rich-circle transfer for Erdős #827](https://opensmallproblems.github.io/notes/erdos-827-rich-circle-transfer/#lean-formalization) is checked in Lean, including the implication from #104 and the multiplicity consequence, with the published uncrowded hypergraph bound as an explicit input.
 
-The [hereditary block comparison](https://opensmallproblems.github.io/notes/complete-intersection-block-stars/) also covers Hilton–Milner-type families and every intersecting trace pattern on up to four vertices. It remains a restricted proof.
+The [hereditary block comparison](https://opensmallproblems.github.io/notes/complete-intersection-block-stars/) now covers every pairwise-intersecting trace pattern on at most five core vertices, as well as canonical blocks and Hilton–Milner-type families. The unrestricted conjectures remain open.
