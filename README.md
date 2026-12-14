@@ -57,3 +57,5 @@ The [planar converse-plank note](https://opensmallproblems.github.io/notes/plana
 The [Füredi disk-covering note](https://opensmallproblems.github.io/notes/furedi-disk-covering/#lean-formalization) checks the finite and countable forms at the closed 49/20 threshold in Lean, from the published rectangle and two-cap results and an exact integer certificate.
 
 The [spherical latitude note for Erdős #660](https://opensmallproblems.github.io/notes/erdos-660-spherical-latitudes/#lean-formalization) checks both distance bounds, the arithmetic count and the equal-order consequence in Lean, with the published Beukers–Smyth and Mann results as explicit inputs.
+
+The [convex Heilbronn note](https://opensmallproblems.github.io/notes/convex-heilbronn-square-rounding-deficit/#lean-formalization) has a complete Lean proof of both rounding-gap inequalities. Trela’s published ear and direction/perimeter inputs are stated explicitly in the replay.
