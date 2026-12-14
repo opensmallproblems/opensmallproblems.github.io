@@ -59,3 +59,5 @@ The [Füredi disk-covering note](https://opensmallproblems.github.io/notes/fured
 The [spherical latitude note for Erdős #660](https://opensmallproblems.github.io/notes/erdos-660-spherical-latitudes/#lean-formalization) checks both distance bounds, the arithmetic count and the equal-order consequence in Lean, with the published Beukers–Smyth and Mann results as explicit inputs.
 
 The [convex Heilbronn note](https://opensmallproblems.github.io/notes/convex-heilbronn-square-rounding-deficit/#lean-formalization) has a complete Lean proof of both rounding-gap inequalities. Trela’s published ear and direction/perimeter inputs are stated explicitly in the replay.
+
+The [rich-circle transfer for Erdős #827](https://opensmallproblems.github.io/notes/erdos-827-rich-circle-transfer/#lean-formalization) is checked in Lean, including the implication from #104 and the multiplicity consequence, with the published uncrowded hypergraph bound as an explicit input.
