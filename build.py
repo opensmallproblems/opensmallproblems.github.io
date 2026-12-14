@@ -616,7 +616,7 @@ def build(source, output, base, sha, math=True):
                  f'<span aria-hidden="true">{"★"*rating}{"☆"*(5-rating)}</span></span>'
                  if rating else '<span class="catalogue-unrated">Not rated</span>')
         stamp = int(moment.timestamp()) if moment else 0
-        records.append((stamp, f'<article class="entry" data-note data-area="{ESC(key)}" '
+        records.append((stamp, f'<article id="{ESC(slug)}" class="entry" data-note data-area="{ESC(key)}" '
                         f'data-posted="{stamp}" data-significance="{rating}" data-search="{ESC(search)}">'
                         f'<div class="entry-content"><h3>{title}</h3><div class="catalogue-meta">{date}'
                         f'<button class="catalogue-topic" type="button" data-card-area="{ESC(key)}" '
@@ -648,14 +648,19 @@ def build(source, output, base, sha, math=True):
         if moment.utcoffset() != timezone.utc.utcoffset(moment):
             raise ValueError(f'Expected a UTC timestamp: {slug}')
         date=posted_markup(moment).replace('Posted ', 'Submitted to arXiv ', 1)
-        preprint_lean = (f'<a class="lean-badge" data-lean-tier="mathlib" '
-                         f'href="{ESC(preprint["lean"])}">Lean · Mathlib</a>'
+        kind = preprint.get('kind', 'Reduction')
+        tier = preprint.get('lean_tier', 'mathlib')
+        if kind not in kinds or tier not in lean_badge_labels:
+            raise ValueError(f'Invalid external result type or Lean tier: {slug}')
+        label = preprint.get('pdf_label', 'PDF')
+        preprint_lean = (f'<a class="lean-badge" data-lean-tier="{ESC(tier)}" '
+                         f'href="{ESC(preprint["lean"])}">{ESC(lean_badge_labels[tier])}</a>'
                          if preprint.get('lean') else '')
         record(slug,preprint['area'],moment,date,
                f'<a href="{ESC(preprint["url"])}">{ESC(preprint["title"])} ↗</a>',
                md(preprint['question']),md(preprint['answer']),md(preprint['scope']),
-               '<span class="result-kind" aria-label="Result type: Reduction">Reduction</span>'
-               +preprint_lean+f'<a class="pdf-link" href="{ESC(preprint["pdf"])}">PDF ↗</a>',preprint['title'])
+               f'<span class="result-kind" aria-label="Result type: {ESC(kind)}">{ESC(kind)}</span>'
+               +preprint_lean+f'<a class="pdf-link" href="{ESC(preprint["pdf"])}">{ESC(label)} ↗</a>',preprint['title'])
     cards=''.join(card for _, card in sorted(records, key=lambda r:r[0], reverse=True))
 
     overview_link = (f'<p class="byline"><a href="{ESC(overview_url)}">Read the research overview</a></p>'
