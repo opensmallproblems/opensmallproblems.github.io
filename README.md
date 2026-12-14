@@ -65,3 +65,5 @@ The [rich-circle transfer for Erdős #827](https://opensmallproblems.github.io/n
 The [hereditary block comparison](https://opensmallproblems.github.io/notes/complete-intersection-block-stars/) now covers every pairwise-intersecting trace pattern on at most six core vertices, as well as canonical blocks and Hilton–Milner-type families. The unrestricted conjectures remain open. The note includes exact certificates and an independent checker for all six-core patterns.
 
 [Erdős #976](https://opensmallproblems.github.io/notes/erdos-976-polynomial-prime-spectrum/#lean-formalization) is verified in Lean for both asymptotics, with single-polynomial Bateman–Horn as an explicit hypothesis and a reproducible Lean source package.
+
+The [Erdős preimage-density note](https://opensmallproblems.github.io/notes/erdos-preimage-densities/) now uses the collection's article format, with a self-contained abstract and a precise theorem statement. The proof and Lean result are unchanged.
