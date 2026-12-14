@@ -319,6 +319,7 @@ def build(source, output, base, sha, math=True):
     lean_badge_labels = {
         'mathlib': 'Lean · Mathlib',
         'external': 'Lean · Mathlib + external theorems',
+        'end-to-end': 'Lean · End-to-end',
     }
     if not isinstance(lean_status, dict) or any(
             slug not in slugs or not isinstance(tier, str) or tier not in lean_badge_labels
@@ -713,9 +714,11 @@ def build(source, output, base, sha, math=True):
     lean_legend = (
         '<p class="lean-legend"><strong>Lean verification.</strong> '
         '<strong>Lean · Mathlib</strong>: the result is checked without external mathematical inputs. '
-        '<strong>Lean · Mathlib + external theorems</strong>: the whole argument is checked '
-        'from the named published theorems. Partial checks are not badged.</p>'
-        if lean_status else ''
+        '<strong>Lean · End-to-end</strong>: Lean checks the conclusion without open mathematical premises; '
+        'proofs from outside Mathlib are imported as checked Lean code. '
+        '<strong>Lean · Mathlib + external theorems</strong>: the reduction is checked, '
+        'but the cited results are inputs to this replay. Partial checks are not badged.</p>'
+        if lean_status or any(preprint.get('lean') for preprint in config.get('preprints', [])) else ''
     )
     intro=(f'<div class="hero"><p class="eyebrow">Mathematical research notes</p><h1>OpenSmallProblems</h1>'
            '<p>Finding and solving small open problems in mathematics with OpenAI Dot.</p>'
