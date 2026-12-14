@@ -122,7 +122,7 @@
       "answer": "Every length-$N$ integer arithmetic progression with nonzero common difference contains at most $C\\sqrt{N}$ squares for an absolute constant $C$.",
       "scope": "Unconditional proof of the original conjecture. OpenAI’s Lean proof of classical $abc$ discharges the hypothesis in the original reduction. The strong conjecture remains open.",
       "lean": "https://github.com/alexlegeartis/RudinConjecture/blob/dc7ea4188c1b8a3605b9d451f88418ac24a5f52c/lean/integration/Unconditional.lean",
-      "kind": "Proof",
+      "kind": "Proof via reduction",
       "lean_tier": "external",
       "pdf_label": "Original preprint PDF"
     }
