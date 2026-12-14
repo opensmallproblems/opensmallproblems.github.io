@@ -55,3 +55,5 @@ completed deployment.
 The [planar converse-plank note](https://opensmallproblems.github.io/notes/planar-converse-plank-bound/#lean-formalization) has a Mathlib-only proof of the finite covering theorem at the exact threshold, including equality, with the original widths and orientations.
 
 The [Füredi disk-covering note](https://opensmallproblems.github.io/notes/furedi-disk-covering/#lean-formalization) checks the finite and countable forms at the closed 49/20 threshold in Lean, from the published rectangle and two-cap results and an exact integer certificate.
+
+The [spherical latitude note for Erdős #660](https://opensmallproblems.github.io/notes/erdos-660-spherical-latitudes/#lean-formalization) checks both distance bounds, the arithmetic count and the equal-order consequence in Lean, with the published Beukers–Smyth and Mann results as explicit inputs.
