@@ -63,3 +63,5 @@ The [convex Heilbronn note](https://opensmallproblems.github.io/notes/convex-hei
 The [rich-circle transfer for Erdős #827](https://opensmallproblems.github.io/notes/erdos-827-rich-circle-transfer/#lean-formalization) is checked in Lean, including the implication from #104 and the multiplicity consequence, with the published uncrowded hypergraph bound as an explicit input.
 
 The [hereditary block comparison](https://opensmallproblems.github.io/notes/complete-intersection-block-stars/) now covers every pairwise-intersecting trace pattern on at most five core vertices, as well as canonical blocks and Hilton–Milner-type families. The unrestricted conjectures remain open. The note includes the projected coefficient certificate.
+
+[Erdős #976](https://opensmallproblems.github.io/notes/erdos-976-polynomial-prime-spectrum/#lean-formalization) is verified in Lean for both asymptotics, with single-polynomial Bateman–Horn as an explicit hypothesis.
