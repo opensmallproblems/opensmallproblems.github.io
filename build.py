@@ -535,7 +535,9 @@ def build(source, output, base, sha, math=True):
 
     def question_suffix(slug, title):
         year = question_years.get(slug)
-        return f' ({year})' if year and f'({year})' not in title else ''
+        if not year or re.search(r'\(' + re.escape(year) + r'(?: Question)?\)', title, re.IGNORECASE):
+            return ''
+        return f' ({year})'
 
     def wikipedia_link(slug):
         url = wikipedia_questions.get(slug)
