@@ -20,6 +20,12 @@ python -m http.server --directory dist 8000
 The generated pages, sitemap and PDFs are not committed here. The website is
 the reading copy; each note links to its source and downloadable proof.
 
+## Note PDF format
+
+For new and revised original notes, use the [standard LaTeX article layout](https://github.com/alexlegeartis/OpenSmallProblems/blob/583f41def24ab36366ab909a6b192a55170a6741/results/number-theory/erdos-mahler-effective-s-parts/note.tex). Keep the normal title, with the original problem year where known, and a short abstract. State and prove the main result before extensions. Put **AI Usage** in its own section before the references.
+
+Compile and inspect the PDF before committing it with the matching source. Pages copies the committed PDF as-is; it does not compile LaTeX. After a revision, check that the public link serves the updated file.
+
 ## Lean badges
 
 The upstream `lean-status.json` explicitly lists fully checked notes (`mathlib` or `external`). Partial replays stay unbadged. If a revision strengthens the main theorem, a replay of the earlier version stays linked in the proof notes, but it does not earn a full-proof badge for the revision. Each badge links to the corresponding note’s Lean section; the build validates those links. A replay may fully verify a named family within a note without covering its other theorems. The [Borsuk note](https://opensmallproblems.github.io/notes/borsuk-upper-bounds/#lean-formalization), for example, has a Mathlib-only badge after the Jung–Lassak placement was proved in the same replay.
