@@ -1,5 +1,6 @@
 {
   "ratings": {
+    "cm-lattes-eventual-instability": 3,
     "abc-cramer-erdos-smooth-runs": 2,
     "abc-square-implies-brocard-ramanujan": 2,
     "abc-square-implies-primitive-jesmanowicz": 4,
@@ -249,6 +250,7 @@
     "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains."
   },
   "question_years": {
+    "cm-lattes-eventual-instability": "2016",
     "abc-cramer-erdos-smooth-runs": "1955",
     "abc-square-implies-brocard-ramanujan": "1876",
     "abc-square-implies-primitive-jesmanowicz": "1956",
