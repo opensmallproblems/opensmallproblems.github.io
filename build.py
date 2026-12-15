@@ -515,6 +515,32 @@ def build(source, output, base, sha, math=True):
     ):
         raise ValueError('Invalid announced dependency in catalogue.json.')
 
+    question_years = config.get('question_years', {})
+    wikipedia_questions = config.get('wikipedia_questions', {})
+    if not isinstance(question_years, dict) or any(
+        k not in expected_slugs or not isinstance(v, str)
+        or not re.fullmatch(r'(?:18|19|20)\d{2}[A-Za-z0-9 :;,–-]*', v)
+        for k, v in question_years.items()
+    ):
+        raise ValueError('Invalid original-question year in catalogue.json.')
+    if not isinstance(wikipedia_questions, dict) or any(
+        k not in expected_slugs or not isinstance(v, str)
+        or urlsplit(v).scheme != 'https' or urlsplit(v).netloc != 'en.wikipedia.org'
+        or not urlsplit(v).path.startswith('/wiki/')
+        for k, v in wikipedia_questions.items()
+    ):
+        raise ValueError('Invalid Wikipedia question source in catalogue.json.')
+    if {k for k, v in config['ratings'].items() if v == 5} != set(wikipedia_questions):
+        raise ValueError('Every five-star entry must have its matching Wikipedia question.')
+
+    def question_suffix(slug, title):
+        year = question_years.get(slug)
+        return f' ({year})' if year and f'({year})' not in title else ''
+
+    def wikipedia_link(slug):
+        url = wikipedia_questions.get(slug)
+        return f'<a class="question-source" href="{ESC(url)}">Wikipedia question ↗</a>' if url else ''
+
     def announced_dependency(slug):
         if slug not in dependencies:
             return ''
@@ -523,7 +549,8 @@ def build(source, output, base, sha, math=True):
                 'Alpöge archive: statements only</a>.</p>')
 
     for e in entries:
-        e['tt']=title_html(e)
+        e['year_suffix'] = question_suffix(e['name'], e['title'])
+        e['tt'] = title_html(e) + ESC(e['year_suffix'])
         # Cards show the result without the original question; omit detached yes/no prefixes.
         e['summary_html']=md(re.sub(r'^(?:Yes|No)\.\s+(?=\S)', '', e['summary']))
         e['status_html']=md(e['status'])
@@ -583,11 +610,11 @@ def build(source, output, base, sha, math=True):
               '<nav class="actions" aria-label="Note resources">'
               f'<a class="button" href="{ESC(pdf)}">Read {ESC(e["pdf_label"])}</a>'
               f'<a href="{ESC(origin)}">Commit-pinned source ↗</a>'
-              '<a href="#citation">How to cite</a></nav>'
+              f'{wikipedia_link(e["name"])}<a href="#citation">How to cite</a></nav>'
               f'{abstract_html}{status}'
               + (f'<section class="prose"><h2>Original problem</h2>{e["problem_html"]}</section>' if e['problem_html'] else '')
               + f'<section class="prose"><h2>Result and scope</h2>{synopsis}{announced_dependency(e["name"])}{lean_scope}</section>{proof}{lean_appendix}{citation_section(e)}</article>')
-        save(e['href']+'index.html',page(e['title']+' | OpenSmallProblems',link,body,meta))
+        save(e['href']+'index.html',page(e['title']+e['year_suffix']+' | OpenSmallProblems',link,body,meta))
         for filename in e['pdfs']:
             data=(source/folder/filename).read_bytes()
             if not data.startswith(b'%PDF-'): raise ValueError(f'Not a PDF: {folder}/{filename}')
@@ -633,7 +660,7 @@ def build(source, output, base, sha, math=True):
         area = 'Probability and statistics' if e['support'] and e['path'].startswith('results/probability-and-statistics/') else e['area']
         moment=publications.get(e['path'].rstrip('/'))
         title=f'<a href="{ESC(base+e["href"])}">{e["tt"]}</a>'
-        side=classification(slug, include_scope=False)+lean_badge(slug,e['href'])
+        side=classification(slug, include_scope=False)+lean_badge(slug,e['href'])+wikipedia_link(slug)
         side+=(f'<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" '
                f'aria-label="Read {ESC(e["pdf_label"])}: {ESC(e["pdf_title"])}">{ESC(e["pdf_label"])} ↗</a>')
         card_scope = e['status_html'] or (md(result_scopes[slug]) if slug in result_scopes else '')
@@ -657,11 +684,12 @@ def build(source, output, base, sha, math=True):
         preprint_lean = (f'<a class="lean-badge" data-lean-tier="{ESC(tier)}" '
                          f'href="{ESC(preprint["lean"])}">{ESC(lean_badge_labels[tier])}</a>'
                          if preprint.get('lean') else '')
+        preprint_title = preprint['title'] + question_suffix(slug, preprint['title'])
         record(slug,preprint['area'],moment,date,
-               f'<a href="{ESC(preprint["url"])}">{ESC(preprint["title"])} ↗</a>',
+               f'<a href="{ESC(preprint["url"])}">{ESC(preprint_title)} ↗</a>',
                md(preprint['question']),md(preprint['answer']),md(preprint['scope']),
                f'<span class="result-kind" aria-label="Result type: {ESC(kind)}">{ESC(kind)}</span>'
-               +preprint_lean+f'<a class="pdf-link" href="{ESC(preprint["pdf"])}">{ESC(label)} ↗</a>',preprint['title'])
+               +preprint_lean+wikipedia_link(slug)+f'<a class="pdf-link" href="{ESC(preprint["pdf"])}">{ESC(label)} ↗</a>',preprint['title'])
     cards=''.join(card for _, card in sorted(records, key=lambda r:r[0], reverse=True))
 
     overview_link = (f'<p class="byline"><a href="{ESC(overview_url)}">Read the research overview</a></p>'
@@ -738,8 +766,10 @@ def build(source, output, base, sha, math=True):
         f'<div class="catalogue-control-tags" role="group" aria-label="Filter by mathematical area"><span>Areas</span>{chips}</div>'
         '<details class="significance-key"><summary>How significance is rated</summary>'
         '<p>Subjective editorial scale: 1 supporting or narrowly scoped; 2 substantive but limited; '
-        '3 major improvement over the previous result or a substantial open question settled; 4 standout advance; 5 landmark result. '
-        'Ratings reflect the advance over prior work, not proximity to a conjectured value or proof status.</p></details>'
+        '3 major improvement or substantial open question settled; 4 standout advance; '
+        '5 answers the exact question stated on Wikipedia. '
+        'A related or restricted result does not earn five stars. '
+        'Years in titles refer to the question or an identified variant, not the posting date of the note.</p></details>'
         '<p id="count" role="status"></p></div>'
     )
     catalogue_script=Path(__file__).with_name('catalogue.js').read_bytes()
