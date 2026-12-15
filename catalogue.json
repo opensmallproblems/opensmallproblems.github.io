@@ -1,5 +1,6 @@
 {
   "ratings": {
+    "regular-hexagon-max-volume-fold": 3,
     "equilateral-triangle-max-volume-fold": 3,
     "fuglede-even-factor-projection": 3,
     "unit-square-max-volume-fold": 4,
@@ -256,6 +257,7 @@
     "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains."
   },
   "question_years": {
+    "regular-hexagon-max-volume-fold": "2007",
     "equilateral-triangle-max-volume-fold": "2007",
     "fuglede-even-factor-projection": "1974",
     "unit-square-max-volume-fold": "2002",
