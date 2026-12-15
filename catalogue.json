@@ -1,5 +1,6 @@
 {
   "ratings": {
+    "erdos-137-perfect-power-center": 3,
     "uniform-squarefree-dynamical-primitive": 4,
     "borg-intersecting-triples": 4,
     "cm-lattes-eventual-instability": 3,
@@ -252,6 +253,7 @@
     "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains."
   },
   "question_years": {
+    "erdos-137-perfect-power-center": "1980",
     "uniform-squarefree-dynamical-primitive": "2012",
     "borg-intersecting-triples": "2013",
     "cm-lattes-eventual-instability": "2016",
