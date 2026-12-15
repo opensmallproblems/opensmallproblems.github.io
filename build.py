@@ -7,7 +7,10 @@ from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
 from xml.sax.saxutils import escape as xml
 
-UPSTREAM = 'https://github.com/alexlegeartis/OpenSmallProblems'
+UPSTREAM_REPOSITORY = 'alexlegeartis/MathNotSlop'
+UPSTREAM = 'https://github.com/' + UPSTREAM_REPOSITORY
+LEGACY_UPSTREAM = 'https://github.com/alexlegeartis/OpenSmallProblems'
+UPSTREAM_URLS = (UPSTREAM, LEGACY_UPSTREAM)
 READER = 'markdown-raw_html-raw_tex-raw_attribute+tex_math_single_backslash+gfm_auto_identifiers'
 PKG = re.compile(r'^results/[a-z0-9-]+/[a-z0-9-]+/?$')
 LINK = re.compile(r'\[([^\]]+)\]\(([^ )]+)\)')
@@ -164,7 +167,7 @@ def repository_path(url):
     p = urlsplit(url)
     if not p.scheme and not p.netloc:
         return unquote(p.path)
-    if url.startswith(UPSTREAM + '/'):
+    if url.startswith(tuple(origin + '/' for origin in UPSTREAM_URLS)):
         part = p.path.split('/', 4)
         if len(part) == 5:
             ref_and_path = part[4].split('/', 1)
@@ -406,7 +409,7 @@ def build(source, output, base, sha, math=True):
                 else:
                     p = repository_path(u)
                     if split.scheme or split.netloc:
-                        pinned = re.match(re.escape(UPSTREAM) + r'/(?:tree|blob)/([0-9a-f]{40})/', u)
+                        pinned = re.match(r'(?:' + '|'.join(map(re.escape, UPSTREAM_URLS)) + r')/(?:tree|blob)/([0-9a-f]{40})/', u)
                         path = p.rstrip('/') if p and not (pinned and pinned.group(1) != sha) else None
                     elif p:
                         path = posixpath.normpath(posixpath.join(posixpath.dirname(location), p.lstrip('/'))) if not p.startswith('/') else p.lstrip('/')
@@ -425,7 +428,7 @@ def build(source, output, base, sha, math=True):
                         else:
                             folder=(source/path).is_dir() or p.endswith('/')
                             mode='tree' if folder else 'blob'
-                            origin=f'https://raw.githubusercontent.com/alexlegeartis/OpenSmallProblems/{sha}/' if kind=='Image' else f'{UPSTREAM}/{mode}/{sha}/'
+                            origin=f'https://raw.githubusercontent.com/{UPSTREAM_REPOSITORY}/{sha}/' if kind=='Image' else f'{UPSTREAM}/{mode}/{sha}/'
                             c[2][0]=origin+quote(path, safe='/')+('#'+split.fragment if split.fragment else '')
             if kind=='Header':
                 c[0] = min(c[0]+1,6)

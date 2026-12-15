@@ -1,7 +1,7 @@
 # OpenSmallProblems website
 
 The public site at [opensmallproblems.github.io](https://opensmallproblems.github.io/)
-is generated from the public [OpenSmallProblems notes](https://github.com/alexlegeartis/OpenSmallProblems).
+is generated from the public [MathNotSlop source repository](https://github.com/alexlegeartis/MathNotSlop).
 Edit the research notes there rather than duplicating them here.
 
 The Pages workflow checks out the source repository and builds a static catalog.
