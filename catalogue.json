@@ -302,8 +302,8 @@
     "erdos-912-factorial-exponents": "1982",
     "erdos-945-distinct-divisor-count-runs": "1952",
     "erdos-976-polynomial-prime-spectrum": "1965",
-    "erdos-982-convex-decagons": "1946",
-    "erdos-982-convex-octagons": "1946",
+    "erdos-982-convex-decagons": "1946; exact formulation: 1975",
+    "erdos-982-convex-octagons": "1946; exact formulation: 1975",
     "erdos-frankl-rodl-12-13": "1986",
     "erdos-matching-two-orders": "1965",
     "erdos-pomerance-distinct-divisor-monotonicity": "1983",
@@ -377,7 +377,7 @@
     "one-sided-finite-windows": "1994",
     "ordowski-implies-pomerance": "1974",
     "pach-planar-circle-upper": "1998",
-    "pair-dominating-girth": "2017",
+    "pair-dominating-girth": "2016",
     "pal-isominwidth-three": "1991",
     "paley-primitive-roots-sumsets": "2011",
     "pasten-small-arithmetic-derivatives": "2021",
@@ -411,7 +411,7 @@
     "sierksma-all-orders-affine-bound": "1979",
     "sierksma-prime-logarithmic-bound": "1979",
     "simple-recurrence-perfect-powers": "2019",
-    "skolem-effective-vojta": "1977; origins: 1934",
+    "skolem-effective-vojta": "1975; origins: 1934",
     "smooth-fourfold-nonintegral-adjoint": "2011",
     "spectral-multiplicity-realization": "2011",
     "sphere-prefix-optimal-distance": "2024",
@@ -447,7 +447,7 @@
     "weighted-reveal-determinantal-coupling": "2002",
     "weighted-sidon-sets": "1990",
     "word-representable-obstructions": "2017",
-    "wreath-product-hamilton-decomposition": "1990"
+    "wreath-product-hamilton-decomposition": "1987; printed 1990"
   },
   "wikipedia_questions": {
     "gcd-matrix-multiples": "https://en.wikipedia.org/wiki/Behrend_sequence#History",
