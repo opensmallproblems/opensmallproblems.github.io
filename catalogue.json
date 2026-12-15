@@ -180,6 +180,7 @@
     "semiabelian-specialization-galois-groups": 2,
     "seymour-even-faithful-circuit-cover": 2,
     "sharp-contractible-edge-threshold": 4,
+    "shephard-equiprojective-construction": 4,
     "shifted-elliptic-primitive-divisors": 3,
     "shorey-four-term-prime-supports": 2,
     "sierksma-all-orders-affine-bound": 3,
@@ -221,8 +222,7 @@
     "weighted-reveal-determinantal-coupling": 2,
     "weighted-sidon-sets": 2,
     "word-representable-obstructions": 5,
-    "wreath-product-hamilton-decomposition": 3,
-    "shephard-equiprojective-construction": 4
+    "wreath-product-hamilton-decomposition": 3
   },
   "preprints": [
     {
@@ -425,6 +425,7 @@
     "semiabelian-specialization-galois-groups": "2022",
     "seymour-even-faithful-circuit-cover": "1979",
     "sharp-contractible-edge-threshold": "2005",
+    "shephard-equiprojective-construction": "1968",
     "shifted-elliptic-primitive-divisors": "2005",
     "shorey-four-term-prime-supports": "1996",
     "sierksma-all-orders-affine-bound": "1979",
@@ -466,8 +467,7 @@
     "weighted-reveal-determinantal-coupling": "2002",
     "weighted-sidon-sets": "1990",
     "word-representable-obstructions": "2017",
-    "wreath-product-hamilton-decomposition": "1987; printed 1990",
-    "shephard-equiprojective-construction": 1968
+    "wreath-product-hamilton-decomposition": "1987; printed 1990"
   },
   "wikipedia_questions": {
     "gcd-matrix-multiples": "https://en.wikipedia.org/wiki/Behrend_sequence#History",
