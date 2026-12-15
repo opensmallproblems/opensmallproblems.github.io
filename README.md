@@ -42,6 +42,8 @@ The 1–5 significance ratings in `catalogue.json` are subjective editorial asse
 scope, proof type, and Lean badges. Reserve three stars for a major advance or a substantial question settled. Four marks a standout advance. Five requires an answer to the exact question documented in the `wikipedia_questions` link map. Restricted cases, related problems, and reductions to open hypotheses do not qualify. `question_years` supplies the historical date or identifies a newer formulation; posting dates are unchanged. The externally hosted Rudin preprint links to the canonical
 arXiv record and PDF; its listing date is the arXiv submission timestamp.
 
+For a reduction between decision problems, name the oracle’s input class and the problem the reduction solves. A proof of the reduction does not itself show that either decision problem is decidable.
+
 ## Verify a publication
 
 After merging a note in the source repository, check that the live homepage lists
