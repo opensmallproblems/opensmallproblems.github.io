@@ -798,7 +798,7 @@ def build(source, output, base, sha, math=True):
             f'<section class="prose"><h2>Results discussed</h2><ol>{notes}</ol></section>'
             f'{citation_section()}</article>'
         )
-        save('overview/index.html',page(overview['title'],collection_url,overview_body,meta))
+        save('overview/index.html',page('SLOP: Small and Large Open Problems',collection_url,overview_body,meta))
         save('overview/'+pdfname,data)
         for filename in previous_pdfs:
             archive = overview_dir/filename
