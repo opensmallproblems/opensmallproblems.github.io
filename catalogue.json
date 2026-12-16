@@ -239,7 +239,8 @@
     "weighted-reveal-determinantal-coupling": 2,
     "weighted-sidon-sets": 2,
     "word-representable-obstructions": 5,
-    "wreath-product-hamilton-decomposition": 3
+    "wreath-product-hamilton-decomposition": 3,
+    "borg-weak-rank-four": 4
   },
   "preprints": [
     {
@@ -500,7 +501,8 @@
     "weighted-reveal-determinantal-coupling": "2002",
     "weighted-sidon-sets": "1990",
     "word-representable-obstructions": "2017",
-    "wreath-product-hamilton-decomposition": "1987; printed 1990"
+    "wreath-product-hamilton-decomposition": "1987; printed 1990",
+    "borg-weak-rank-four": "2013"
   },
   "wikipedia_questions": {
     "gcd-matrix-multiples": "https://en.wikipedia.org/wiki/Behrend_sequence#History",
