@@ -530,7 +530,7 @@ def build(source, output, base, sha, math=True):
         raise ValueError('Invalid original-question year in catalogue.json.')
     if not isinstance(wikipedia_questions, dict) or any(
         k not in expected_slugs or not isinstance(v, str)
-        or urlsplit(v).scheme != 'https' or urlsplit(v).netloc != 'en.wikipedia.org'
+        or urlsplit(v).scheme != 'https' or urlsplit(v).netloc not in {'en.wikipedia.org', 'de.wikipedia.org'}
         or not urlsplit(v).path.startswith('/wiki/')
         for k, v in wikipedia_questions.items()
     ):
