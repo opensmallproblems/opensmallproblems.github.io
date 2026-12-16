@@ -1,5 +1,6 @@
 {
   "ratings": {
+    "collective-complex-hi-isometries": 4,
     "bondy-cycle-cover-rounding-gap": 3,
     "bhattacharya-das-empty-heptagon-pseudoheptagon": 3,
     "hi-no-almost-transitive-renorming": 4,
@@ -292,6 +293,7 @@
     "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains."
   },
   "question_years": {
+    "collective-complex-hi-isometries": 2011,
     "bondy-cycle-cover-rounding-gap": 1990,
     "bhattacharya-das-empty-heptagon-pseudoheptagon": 2010,
     "hi-no-almost-transitive-renorming": "2020",
