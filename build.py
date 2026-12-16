@@ -310,7 +310,7 @@ def build(source, output, base, sha, math=True):
     collection_year = calendar_date.fromisoformat(overview['first_published']).year if overview else 2026
     surname_citation = ' and '.join(name.rsplit(None, 1)[1] for name in authors)
     bibtex_authors = ' and '.join(f'{name.rsplit(None, 1)[1]}, {name.rsplit(None, 1)[0]}' for name in authors)
-    citation_key = overview.get('citation_key', 'kravatskiyoseledets2026slop') if overview else 'kravatskiyoseledets2026slop'
+    citation_key = overview.get('citation_key', 'kravatskiy2026slop') if overview else 'kravatskiy2026slop'
     if not re.fullmatch(r'[A-Za-z0-9:-]+', citation_key):
         raise ValueError('Invalid collection citation key.')
     formalization_file = source/'formalization.json'
