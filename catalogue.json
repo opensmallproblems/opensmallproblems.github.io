@@ -142,6 +142,7 @@
     "gaussian-simplex-negative": 2,
     "gcd-matrix-multiples": 5,
     "goel-cap-cover-equality": 1,
+    "granville-quadratic-twist-orbits": 4,
     "green25-monochromatic-sums": 2,
     "green69-implies-big-line-big-clique": 2,
     "grunbaum-acoptic-complexes": 2,
@@ -317,6 +318,7 @@
     "typical-k2t-free-graphs": 2,
     "ulam-words-exponential-growth": 2,
     "unbounded-isohedral-faces": 3,
+    "unconditional-basis-without-property-k": 3,
     "uniform-elliptic-zsigmondy": 3,
     "uniform-squarefree-dynamical-primitive": 3,
     "unit-square-max-volume-fold": 2,
@@ -325,6 +327,7 @@
     "vojta-ruzsa-divisors": 3,
     "von-kaenel-matschke-polynomial-genus-one": 4,
     "wang-zhang-quadratic-period-five": 4,
+    "weak-lebesgue-cardinal-threshold": 3,
     "weighted-k33-free-graphs": 2,
     "weighted-reveal-determinantal-coupling": 2,
     "weighted-sidon-sets": 2,
@@ -332,9 +335,7 @@
     "wreath-product-hamilton-decomposition": 3,
     "yasufuku-three-blowup-gcd-inequalities": 3,
     "zaks-finite-rational-beckman-quarles": 4,
-    "zalgaller-open-sphere-inspection": 4,
-    "weak-lebesgue-cardinal-threshold": 3,
-    "unconditional-basis-without-property-k": 3
+    "zalgaller-open-sphere-inspection": 4
   },
   "preprints": [
     {
@@ -498,6 +499,7 @@
     "gaussian-simplex-negative": "2012",
     "gcd-matrix-multiples": "1979",
     "goel-cap-cover-equality": "2026",
+    "granville-quadratic-twist-orbits": 2007,
     "green25-monochromatic-sums": "2024",
     "green69-implies-big-line-big-clique": "2005",
     "grunbaum-acoptic-complexes": "2003",
@@ -670,6 +672,7 @@
     "typical-k2t-free-graphs": "2010",
     "ulam-words-exponential-growth": "2025",
     "unbounded-isohedral-faces": "2008",
+    "unconditional-basis-without-property-k": "2016",
     "uniform-elliptic-zsigmondy": "2004",
     "uniform-squarefree-dynamical-primitive": "2012",
     "unit-square-max-volume-fold": "2002",
@@ -678,6 +681,7 @@
     "vojta-ruzsa-divisors": "1997",
     "von-kaenel-matschke-polynomial-genus-one": "2016",
     "wang-zhang-quadratic-period-five": "2015",
+    "weak-lebesgue-cardinal-threshold": "2015",
     "weighted-k33-free-graphs": "2026",
     "weighted-reveal-determinantal-coupling": "2002",
     "weighted-sidon-sets": "1990",
@@ -685,9 +689,7 @@
     "wreath-product-hamilton-decomposition": "1987; printed 1990",
     "yasufuku-three-blowup-gcd-inequalities": "2012",
     "zaks-finite-rational-beckman-quarles": "2000",
-    "zalgaller-open-sphere-inspection": "1992",
-    "weak-lebesgue-cardinal-threshold": "2015",
-    "unconditional-basis-without-property-k": "2016"
+    "zalgaller-open-sphere-inspection": "1992"
   },
   "wikipedia_questions": {
     "erdos-woods-uniform-length": "https://de.wikipedia.org/wiki/Erd%C5%91s-Woods-Vermutung",
