@@ -1,5 +1,6 @@
 {
   "ratings": {
+    "light-bounded-groups-without-pcp": 4,
     "gurarii-isometry-group-not-light": 4,
     "hilbert-isometry-groups-no-distinguished-point": 4,
     "strongly-discrete-perturbation-groups-c0": 4,
@@ -296,6 +297,7 @@
     "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains."
   },
   "question_years": {
+    "light-bounded-groups-without-pcp": 2017,
     "gurarii-isometry-group-not-light": 2017,
     "hilbert-isometry-groups-no-distinguished-point": 2017,
     "strongly-discrete-perturbation-groups-c0": 2017,
