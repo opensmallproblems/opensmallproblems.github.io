@@ -250,7 +250,8 @@
     "borg-strong-rank-four": 4,
     "erdos-oblath-factorial-powers": 4,
     "three-factorial-perfect-powers": 3,
-    "crease-free-pita-form": 4
+    "crease-free-pita-form": 4,
+    "zalgaller-open-sphere-inspection": 4
   },
   "preprints": [
     {
@@ -522,7 +523,8 @@
     "borg-strong-rank-four": "2013",
     "erdos-oblath-factorial-powers": "1937",
     "three-factorial-perfect-powers": "1988",
-    "crease-free-pita-form": "2009"
+    "crease-free-pita-form": "2009",
+    "zalgaller-open-sphere-inspection": "2003"
   },
   "wikipedia_questions": {
     "gcd-matrix-multiples": "https://en.wikipedia.org/wiki/Behrend_sequence#History",
