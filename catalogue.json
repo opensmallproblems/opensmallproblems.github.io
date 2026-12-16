@@ -1,5 +1,6 @@
 {
   "ratings": {
+    "strongly-discrete-perturbation-groups-c0": 4,
     "collective-complex-hi-isometries": 4,
     "bondy-cycle-cover-rounding-gap": 3,
     "bhattacharya-das-empty-heptagon-pseudoheptagon": 3,
@@ -293,6 +294,7 @@
     "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains."
   },
   "question_years": {
+    "strongly-discrete-perturbation-groups-c0": 2017,
     "collective-complex-hi-isometries": 2011,
     "bondy-cycle-cover-rounding-gap": 1990,
     "bhattacharya-das-empty-heptagon-pseudoheptagon": 2010,
