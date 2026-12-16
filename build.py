@@ -535,7 +535,7 @@ def build(source, output, base, sha, math=True):
         for k, v in wikipedia_questions.items()
     ):
         raise ValueError('Invalid Wikipedia question source in catalogue.json.')
-    if {k for k, v in config['ratings'].items() if v == 5} != set(wikipedia_questions):
+    if not {k for k, v in config['ratings'].items() if v == 5}.issubset(wikipedia_questions):
         raise ValueError('Every five-star entry must have its matching Wikipedia question.')
 
     def question_suffix(slug, title):
