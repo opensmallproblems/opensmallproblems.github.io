@@ -685,7 +685,8 @@ def build(source, output, base, sha, math=True):
             e = all_entries[child]
             items.append(f'<li id="{ESC(child)}"><a href="{ESC(base+e["href"])}">{e["tt"]}</a> '
                          f'{result_badge(result_types.get(child))}{e["summary_html"]}</li>')
-        return (f'<details class="significance-key result-family"><summary>Supporting notes by number of sides '
+        label = ('Supporting notes by number of sides' if slug == 'akiyama-nakamura-volume-conjecture' else 'Companion notes')
+        return (f'<details class="significance-key result-family"><summary>{label} '
                 f'({len(children)})</summary><ul>{"".join(items)}</ul></details>')
 
     for e in entries:
