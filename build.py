@@ -818,7 +818,7 @@ def build(source, output, base, sha, math=True):
         if lean_status or any(preprint.get('lean') for preprint in config.get('preprints', [])) else ''
     )
     intro=(f'<div class="hero"><p class="eyebrow">Mathematical research notes</p><h1>Math Not Slop</h1>'
-           '<p>SLOP: Solving Small and Large Open Problems</p>'
+           f'<p>{ESC(collection_title)}</p>'
            '<p>Proofs, counterexamples and reductions. Each note states what is proved and what remains open.</p>'
            f'<p class="byline">Directed and curated by {AUTHOR} · {len(records)} entries</p>{overview_link}</div>')
     chips = '<button class="catalogue-tag" type="button" data-filter-area="" aria-pressed="true">All areas</button>'
