@@ -1,5 +1,8 @@
 {
   "ratings": {
+    "bondy-small-cycle-double-cover-subquartic": 4,
+    "bhattacharya-das-empty-hexagon-or-pseudoheptagon-20": 4,
+    "bhattacharya-das-3-convex-empty-hexagon": 3,
     "light-bounded-groups-without-pcp": 4,
     "gurarii-isometry-group-not-light": 4,
     "hilbert-isometry-groups-no-distinguished-point": 4,
@@ -297,6 +300,9 @@
     "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains."
   },
   "question_years": {
+    "bondy-small-cycle-double-cover-subquartic": 1990,
+    "bhattacharya-das-empty-hexagon-or-pseudoheptagon-20": 2010,
+    "bhattacharya-das-3-convex-empty-hexagon": 2010,
     "light-bounded-groups-without-pcp": 2017,
     "gurarii-isometry-group-not-light": 2017,
     "hilbert-isometry-groups-no-distinguished-point": 2017,
