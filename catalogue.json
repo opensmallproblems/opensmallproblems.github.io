@@ -1,5 +1,6 @@
 {
   "ratings": {
+    "positive-idempotent-joint-spectral-radius": 4,
     "erdos-137-long-blocks": 4,
     "reflexivity12-pentagonal": 4,
     "erdos-935-radical-profiles": 4,
@@ -280,6 +281,7 @@
     "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains."
   },
   "question_years": {
+    "positive-idempotent-joint-spectral-radius": "2000",
     "erdos-137-long-blocks": "1982",
     "regular-octagon-volume-fold-bound": "2007",
     "regular-polygon-volume-tail": "2007",
