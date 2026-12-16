@@ -240,7 +240,11 @@
     "weighted-sidon-sets": 2,
     "word-representable-obstructions": 5,
     "wreath-product-hamilton-decomposition": 3,
-    "borg-weak-rank-four": 4
+    "borg-weak-rank-four": 4,
+    "akiyama-nakamura-volume-conjecture": 4,
+    "regular-nonagon-volume-fold-bound": 4,
+    "regular-decagon-volume-fold-bound": 4,
+    "regular-hendecagon-volume-fold-bound": 4
   },
   "preprints": [
     {
@@ -502,7 +506,11 @@
     "weighted-sidon-sets": "1990",
     "word-representable-obstructions": "2017",
     "wreath-product-hamilton-decomposition": "1987; printed 1990",
-    "borg-weak-rank-four": "2013"
+    "borg-weak-rank-four": "2013",
+    "akiyama-nakamura-volume-conjecture": "2007",
+    "regular-nonagon-volume-fold-bound": "2007",
+    "regular-decagon-volume-fold-bound": "2007",
+    "regular-hendecagon-volume-fold-bound": "2007"
   },
   "wikipedia_questions": {
     "gcd-matrix-multiples": "https://en.wikipedia.org/wiki/Behrend_sequence#History",
