@@ -1,5 +1,7 @@
 {
   "ratings": {
+    "regular-octagon-volume-fold-bound": 3,
+    "regular-polygon-volume-tail": 4,
     "hall-rational-isogeny-bounds": 4,
     "regular-heptagon-volume-fold-bound": 3,
     "regular-pentagon-volume-fold-bound": 3,
@@ -260,6 +262,8 @@
     "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains."
   },
   "question_years": {
+    "regular-octagon-volume-fold-bound": "2007",
+    "regular-polygon-volume-tail": "2007",
     "hall-rational-isogeny-bounds": "1971",
     "regular-heptagon-volume-fold-bound": "2007",
     "regular-pentagon-volume-fold-bound": "2007",
