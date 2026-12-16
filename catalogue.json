@@ -266,6 +266,8 @@
     "simple-recurrence-perfect-powers": 2,
     "skolem-effective-vojta": 5,
     "smooth-fourfold-nonintegral-adjoint": 2,
+    "sofi-exact-total-subrange": 3,
+    "sofi-vector-measure-unit-ball": 3,
     "sondow-tsukerman-primary-pseudoperfect-neighbors": 2,
     "spectral-multiplicity-realization": 3,
     "sphere-prefix-optimal-distance": 2,
@@ -313,6 +315,7 @@
     "word-representable-obstructions": 5,
     "wreath-product-hamilton-decomposition": 3,
     "yasufuku-three-blowup-gcd-inequalities": 3,
+    "zaks-finite-rational-beckman-quarles": 4,
     "zalgaller-open-sphere-inspection": 4
   },
   "preprints": [
@@ -598,6 +601,8 @@
     "simple-recurrence-perfect-powers": "2019",
     "skolem-effective-vojta": "1975; origins: 1934",
     "smooth-fourfold-nonintegral-adjoint": "2011",
+    "sofi-exact-total-subrange": "2012",
+    "sofi-vector-measure-unit-ball": "2007",
     "sondow-tsukerman-primary-pseudoperfect-neighbors": "2014",
     "spectral-multiplicity-realization": "2011",
     "sphere-prefix-optimal-distance": "2024",
@@ -645,6 +650,7 @@
     "word-representable-obstructions": "2017",
     "wreath-product-hamilton-decomposition": "1987; printed 1990",
     "yasufuku-three-blowup-gcd-inequalities": "2012",
+    "zaks-finite-rational-beckman-quarles": "2000",
     "zalgaller-open-sphere-inspection": "1992"
   },
   "wikipedia_questions": {
