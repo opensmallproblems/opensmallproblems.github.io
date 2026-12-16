@@ -664,8 +664,34 @@ def build(source, output, base, sha, math=True):
                         +announced_dependency(slug)+'</div></div>'
                         +f'<div class="entry-side">{side}</div></article>'))
 
+    family_path = source/'result-families.json'
+    families = json.loads(family_path.read_text(encoding='utf-8')) if family_path.is_file() else {}
+    if not isinstance(families, dict) or any(
+            parent not in slugs or not isinstance(children, list) or not children
+            or any(not isinstance(child, str) or child not in slugs for child in children)
+            for parent, children in families.items()):
+        raise ValueError('Invalid catalogue family in result-families.json.')
+    nested = [child for children in families.values() for child in children]
+    if len(nested) != len(set(nested)) or set(nested) & set(families):
+        raise ValueError('Duplicate or circular catalogue family in result-families.json.')
+    all_entries = {e['name']: e for e in entries}
+
+    def family_notes(slug):
+        children = families.get(slug, ())
+        if not children:
+            return ''
+        items = []
+        for child in children:
+            e = all_entries[child]
+            items.append(f'<li id="{ESC(child)}"><a href="{ESC(base+e["href"])}">{e["tt"]}</a> '
+                         f'{result_badge(result_types.get(child))}{e["summary_html"]}</li>')
+        return (f'<details class="significance-key result-family"><summary>Supporting notes by number of sides '
+                f'({len(children)})</summary><ul>{"".join(items)}</ul></details>')
+
     for e in entries:
         slug=e['name']
+        if slug in nested:
+            continue
         # Supporting examples use their field rather than a result-style label.
         area = 'Probability and statistics' if e['support'] and e['path'].startswith('results/probability-and-statistics/') else e['area']
         moment=publications.get(e['path'].rstrip('/'))
@@ -673,7 +699,7 @@ def build(source, output, base, sha, math=True):
         side=lean_badge(slug,e['href'])+wikipedia_link(slug)
         side+=(f'<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" '
                f'aria-label="Read {ESC(e["pdf_label"])}: {ESC(e["pdf_title"])}">{ESC(e["pdf_label"])} ↗</a>')
-        card_scope = e['status_html'] or (md(result_scopes[slug]) if slug in result_scopes else '')
+        card_scope = (e['status_html'] or (md(result_scopes[slug]) if slug in result_scopes else '')) + family_notes(slug)
         record(slug,area,moment,posted_markup(moment),title,e['problem_html'],e['summary_html'],card_scope,
                side,e['problem_plain'],result_types.get(slug))
 
@@ -777,7 +803,7 @@ def build(source, output, base, sha, math=True):
         '<p>Subjective editorial scale: 1 supporting or narrowly scoped; 2 substantive but limited; '
         '3 major improvement or substantial open question settled; 4 standout advance; '
         '5 answers the exact question stated on Wikipedia. '
-        'A related or restricted result does not earn five stars. '
+        'Four stars are reserved for standout results, not every complete proof. A related or restricted result does not earn five stars. '
         'Years in titles refer to the question or an identified variant, not the posting date of the note.</p></details>'
         '<p id="count" role="status"></p></div>'
     )
