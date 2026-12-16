@@ -332,7 +332,9 @@
     "wreath-product-hamilton-decomposition": 3,
     "yasufuku-three-blowup-gcd-inequalities": 3,
     "zaks-finite-rational-beckman-quarles": 4,
-    "zalgaller-open-sphere-inspection": 4
+    "zalgaller-open-sphere-inspection": 4,
+    "weak-lebesgue-cardinal-threshold": 3,
+    "unconditional-basis-without-property-k": 3
   },
   "preprints": [
     {
@@ -683,7 +685,9 @@
     "wreath-product-hamilton-decomposition": "1987; printed 1990",
     "yasufuku-three-blowup-gcd-inequalities": "2012",
     "zaks-finite-rational-beckman-quarles": "2000",
-    "zalgaller-open-sphere-inspection": "1992"
+    "zalgaller-open-sphere-inspection": "1992",
+    "weak-lebesgue-cardinal-threshold": "2015",
+    "unconditional-basis-without-property-k": "2016"
   },
   "wikipedia_questions": {
     "erdos-woods-uniform-length": "https://de.wikipedia.org/wiki/Erd%C5%91s-Woods-Vermutung",
