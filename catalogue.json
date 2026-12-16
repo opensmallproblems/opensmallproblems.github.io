@@ -245,7 +245,8 @@
     "regular-nonagon-volume-fold-bound": 4,
     "regular-decagon-volume-fold-bound": 4,
     "regular-hendecagon-volume-fold-bound": 4,
-    "topp62-rectangle-volume-lower-bound": 4
+    "topp62-rectangle-volume-lower-bound": 4,
+    "moree-zudilin-coefficient-asymptotics": 4
   },
   "preprints": [
     {
@@ -512,7 +513,8 @@
     "regular-nonagon-volume-fold-bound": "2007",
     "regular-decagon-volume-fold-bound": "2007",
     "regular-hendecagon-volume-fold-bound": "2007",
-    "topp62-rectangle-volume-lower-bound": "2002"
+    "topp62-rectangle-volume-lower-bound": "2002",
+    "moree-zudilin-coefficient-asymptotics": "2009"
   },
   "wikipedia_questions": {
     "gcd-matrix-multiples": "https://en.wikipedia.org/wiki/Behrend_sequence#History",
