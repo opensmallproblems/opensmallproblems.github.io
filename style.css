@@ -126,3 +126,10 @@
 
 /* Conditional note, kept with the result text rather than in the badge rail. */
 .prose .announced-dependency,.catalogue .entry-text .announced-dependency{color:var(--muted);font:.84rem/1.45 var(--ui);margin:.48rem 0 0;max-width:84ch}
+/* Research-note reading typography; the overview and catalogue keep their layout. */
+.research-note > :is(.prose, .scope) { font-size: 1.1875rem; line-height: 1.64; }
+.research-note > .prose { max-width: 66ch; }
+.research-note > .series-imprint { margin: .45rem 0 .35rem; line-height: 1.4; }
+@media (max-width: 640px) {
+  .research-note > :is(.prose, .scope) { font-size: 1.125rem; }
+}

@@ -119,6 +119,12 @@ def render_package_facts(block):
     return {'t': 'Div', 'c': [['', ['note-facts'], []],
                              [{'t': 'DefinitionList', 'c': pairs}]]}
 
+def strip_series_imprint(blocks):
+    expected = f'Part of {SERIES_NAME}'
+    return [block for block in blocks
+            if not (block['t'] in {'Plain','Para'}
+                    and ' '.join(plain(block).split()).rstrip('.') == expected)]
+
 def strip_repeated_byline(blocks, author, has_page_date):
     # The note page owns its byline. Keep the Markdown untouched for standalone readers.
     month = r'(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)'
@@ -614,9 +620,9 @@ def build(source, output, base, sha, math=True):
         note_author = re.search(r'^Written by ([^\r\n]+)\.[ \t]*$', readme_text, re.M)
         e['posted_by'] = posted_by.group(1).strip() if posted_by else ''
         e['note_author'] = note_author.group(1).strip() if note_author else AUTHOR
-        series_credit = f'<p class="byline">Part of <a href="{ESC(CANONICAL_BASE)}">{ESC(SERIES_NAME)}</a></p>'
-        assistance = re.search(r'^Assisted by ([^\r\n]{1,160})\.[ \t]*$', readme_text, re.M)
-        dot_credit = (f'<p class="byline">Assisted by {ESC(assistance.group(1).strip())}</p>'
+        series_credit = f'<p class="byline series-imprint">Part of <a href="{ESC(CANONICAL_BASE)}">{ESC(SERIES_NAME)}</a></p>'
+        assistance = re.search(r'^((?:Assisted by|Research led by) [^\r\n]{1,160})\.[ \t]*$', readme_text, re.M)
+        dot_credit = (f'<p class="byline">{ESC(assistance.group(1).strip())}</p>'
                       if assistance else '')
         link=base+e['href']
         pdf=link+e['primary']
@@ -626,13 +632,13 @@ def build(source, output, base, sha, math=True):
         meta=f'<meta name="citation_title" content="{ESC(e["pdf_title"])}"><meta name="citation_author" content="{ESC(e["note_author"])}">'
         if year: meta+=f'<meta name="citation_publication_date" content="{year}">'
         meta+=f'<meta name="citation_pdf_url" content="{ESC(pdf)}"><meta name="description" content="{ESC(plain(ast(e["summary"] or e["status"])["blocks"]))}">'
-        e['pkg']['blocks']=[x for i,x in enumerate(e['pkg']['blocks']) if not(i==0 and x['t']=='Header')]
+        e['pkg']['blocks']=strip_series_imprint([x for i,x in enumerate(e['pkg']['blocks']) if not(i==0 and x['t']=='Header')])
         content = None
         abstract_html = ''
         if e['proof']:
             content=ast((source/folder/e['proof']).read_text(encoding='utf-8'))
             if content['blocks'] and content['blocks'][0]['t']=='Header': content['blocks'].pop(0)
-            content['blocks']=strip_repeated_byline(content['blocks'], e['note_author'], bool(e['date']))
+            content['blocks']=strip_repeated_byline(strip_series_imprint(content['blocks']), e['note_author'], bool(e['date']))
             abstract_blocks, content['blocks'] = extract_abstract(content['blocks'])
             if abstract_blocks:
                 abstract_doc = dict(content, blocks=abstract_blocks)
@@ -665,9 +671,9 @@ def build(source, output, base, sha, math=True):
                 if e['status_html'] and not e['support'] else '')
         category=('Supporting example' if e['support'] else e['area'])
         date=f' · {ESC(e["date"])}' if e['date'] else ''
-        body=(f'<article class="note"><a class="back" href="{ESC(base)}">← All notes</a>'
-              f'<p class="eyebrow">{ESC(category)}</p><h1>{e["tt"]}</h1>'
-              f'<p class="byline">{ESC(e["note_author"])}{date}</p>{series_credit}{dot_credit}{classification(e["name"])}'
+        body=(f'<article class="note research-note"><a class="back" href="{ESC(base)}">← All notes</a>'
+              f'<p class="eyebrow">{ESC(category)}</p>{series_credit}<h1>{e["tt"]}</h1>'
+              f'<p class="byline">{ESC(e["note_author"])}{date}</p>{dot_credit}{classification(e["name"])}'
               '<nav class="actions" aria-label="Note resources">'
               f'<a class="button" href="{ESC(pdf)}">Read {ESC(e["pdf_label"])}</a>'
               f'<a href="{ESC(origin)}">Commit-pinned source ↗</a>'
