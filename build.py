@@ -307,6 +307,8 @@ def build(source, output, base, sha, math=True):
     if not isinstance(authors, list) or not authors or any(not isinstance(n, str) or len(n.split()) < 2 for n in authors):
         raise ValueError('The overview must list full author names.')
     display_authors = ' and '.join(authors)
+    collection_year = calendar_date.fromisoformat(overview['first_published']).year if overview else 2026
+    surname_citation = ' and '.join(name.rsplit(None, 1)[1] for name in authors)
     bibtex_authors = ' and '.join(f'{name.rsplit(None, 1)[1]}, {name.rsplit(None, 1)[0]}' for name in authors)
     citation_key = overview.get('citation_key', 'kravatskiyoseledets2026slop') if overview else 'kravatskiyoseledets2026slop'
     if not re.fullmatch(r'[A-Za-z0-9:-]+', citation_key):
@@ -487,7 +489,7 @@ def build(source, output, base, sha, math=True):
             f'@misc{{{citation_key},\n'
             f'  author = {{{bibtex_authors}}},\n'
             '  title  = {' + collection_title.replace('SLOP:', '{SLOP}:', 1) + '},\n'
-            '  year   = {2026},' + '\n'
+            f'  year   = {{{collection_year}}},\n'
             f'  url    = {{{collection_url}}}'
         )
         section = ''
@@ -498,8 +500,8 @@ def build(source, output, base, sha, math=True):
                                  data=json.dumps(title_ast, ensure_ascii=False))
             latex_title = ' '.join(latex_title.split()).replace('ő', r'{\H{o}}')
             escaped_author = re.sub(r'([&%$#_])', r'\\\1', note['note_author'])
-            bibtex += ',\n' + f'  note   = {{Contribution: {latex_title}, by {escaped_author}}}'
-            section = (f' Contribution: “<a href="{ESC(CANONICAL_BASE+note["href"])}">{note["tt"]}</a>,” '
+            bibtex += ',\n' + f"  note   = {{``{latex_title}'' by {escaped_author}}}"
+            section = (f' “<a href="{ESC(CANONICAL_BASE+note["href"])}">{note["tt"]}</a>,” '
                        f'by {ESC(note["note_author"])}.')
             if note.get('posted_by'):
                 section += f' Posted by {ESC(note["posted_by"])}.'
@@ -510,13 +512,13 @@ def build(source, output, base, sha, math=True):
             guidance = ('Use this entry for the collection. When citing a particular result, '
                         'give the full note title and, where useful, the theorem number in the text.')
             if example:
-                guidance += (f' For example: Kravatskiy and Oseledets (2026), contribution “<a href="{ESC(CANONICAL_BASE+example["href"])}">'
+                guidance += (f' For example: {ESC(surname_citation)} ({collection_year}), “<a href="{ESC(CANONICAL_BASE+example["href"])}">'
                              f'{ESC(example["title"])}</a>,” by {ESC(example.get("note_author", AUTHOR))}.')
         bibtex += '\n}'
         return (
             '<section class="area prose" id="citation" aria-labelledby="citation-title">'
             '<h2 id="citation-title">Citation</h2>'
-            f'<p>{ESC(display_authors)}. <cite>{ESC(collection_title)}</cite>. 2026. '
+            f'<p>{ESC(display_authors)}. <cite>{ESC(collection_title)}</cite>. {collection_year}. '
             f'<a href="{ESC(collection_url)}">{ESC(collection_url)}</a>{section}</p>'
             f'<p>{guidance}</p>'
             '<details><summary>BibTeX</summary>'
