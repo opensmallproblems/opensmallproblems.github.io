@@ -1,5 +1,6 @@
 {
   "ratings": {
+    "gurarii-isometry-group-not-light": 4,
     "hilbert-isometry-groups-no-distinguished-point": 4,
     "strongly-discrete-perturbation-groups-c0": 4,
     "collective-complex-hi-isometries": 4,
@@ -295,6 +296,7 @@
     "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains."
   },
   "question_years": {
+    "gurarii-isometry-group-not-light": 2017,
     "hilbert-isometry-groups-no-distinguished-point": 2017,
     "strongly-discrete-perturbation-groups-c0": 2017,
     "collective-complex-hi-isometries": 2011,
