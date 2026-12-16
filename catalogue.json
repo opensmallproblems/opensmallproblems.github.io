@@ -1,5 +1,6 @@
 {
   "ratings": {
+    "bhattacharya-das-convex-hexagon-pseudoheptagon": 4,
     "bhattacharya-das-empty-hexagon-pseudotriangle": 4,
     "lp-not-stably-fraisse": 4,
     "reflexivity-adaptive-monotone-gap": 3,
@@ -286,6 +287,7 @@
     "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains."
   },
   "question_years": {
+    "bhattacharya-das-convex-hexagon-pseudoheptagon": "2010",
     "bhattacharya-das-empty-hexagon-pseudotriangle": "2010",
     "lp-not-stably-fraisse": "2020",
     "cabello-finite-rank-isometry": "1997",
