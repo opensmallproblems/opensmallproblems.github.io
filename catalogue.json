@@ -252,7 +252,8 @@
     "three-factorial-perfect-powers": 3,
     "crease-free-pita-form": 4,
     "zalgaller-open-sphere-inspection": 4,
-    "erdos-five-smooth-sharp-spread": 4
+    "erdos-five-smooth-sharp-spread": 4,
+    "sondow-tsukerman-primary-pseudoperfect-neighbors": 3
   },
   "preprints": [
     {
@@ -526,7 +527,8 @@
     "three-factorial-perfect-powers": "1988",
     "crease-free-pita-form": "2009",
     "zalgaller-open-sphere-inspection": "1992",
-    "erdos-five-smooth-sharp-spread": "1992"
+    "erdos-five-smooth-sharp-spread": "1992",
+    "sondow-tsukerman-primary-pseudoperfect-neighbors": "2014"
   },
   "wikipedia_questions": {
     "gcd-matrix-multiples": "https://en.wikipedia.org/wiki/Behrend_sequence#History",
