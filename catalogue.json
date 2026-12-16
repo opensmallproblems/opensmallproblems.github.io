@@ -1,5 +1,7 @@
 {
   "ratings": {
+    "asymptotically-hilbertian-almost-transitive": 4,
+    "aichholzer-convex-heptagon-pseudoheptagon": 4,
     "bhattacharya-das-convex-hexagon-pseudoheptagon": 4,
     "bhattacharya-das-empty-hexagon-pseudotriangle": 4,
     "lp-not-stably-fraisse": 4,
@@ -287,6 +289,8 @@
     "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains."
   },
   "question_years": {
+    "asymptotically-hilbertian-almost-transitive": "2020",
+    "aichholzer-convex-heptagon-pseudoheptagon": "2009",
     "bhattacharya-das-convex-hexagon-pseudoheptagon": "2010",
     "bhattacharya-das-empty-hexagon-pseudotriangle": "2010",
     "lp-not-stably-fraisse": "2020",
