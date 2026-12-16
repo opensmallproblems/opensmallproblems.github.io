@@ -35,6 +35,35 @@ def pandoc(*args, data):
 def ast(md):
     return json.loads(pandoc('-f', READER, '-t', 'json', data=md))
 
+def overview_latex_documents(tex):
+    """Render the published PDF's source, including its bibliography, on the web."""
+    doc = re.search(r'\\begin\{document\}(.*?)\\end\{document\}', tex, re.S)
+    if not doc:
+        raise ValueError('Missing document body in overview.tex.')
+    body = doc.group(1).replace(r'\maketitle', '', 1)
+    abstract = re.search(r'\\begin\{abstract\}(.*?)\\end\{abstract\}', body, re.S)
+    bib = re.search(r'\\begin\{thebibliography\}\{\d+\}(.*?)\\end\{thebibliography\}', body, re.S)
+    if not abstract or not bib:
+        raise ValueError('Expected an abstract and bibliography in overview.tex.')
+    entries = re.findall(r'\\bibitem\{([a-zA-Z0-9:-]+)\}\s*(.*?)(?=\\bibitem\{|\Z)', bib.group(1), re.S)
+    numbers = {key: i for i, (key, _) in enumerate(entries, 1)}
+    if not entries or len(entries) != len(numbers):
+        raise ValueError('Missing or duplicate reference key in overview.tex.')
+    def cite(match):
+        links = [(r'\href{\#ref-' + key + '}{[' + str(numbers[key]) + ']}')
+                 for key in map(str.strip, match.group(1).split(','))]
+        return ', '.join(links)
+    main = body[:abstract.start()] + body[abstract.end():bib.start()] + body[bib.end():]
+    main = re.sub(r'\\cite\{([^}]+)\}', cite, main)
+    if re.search(r'\\cite\b', main):
+        raise ValueError('Unsupported citation syntax in overview.tex.')
+    refs = '\n'.join(r'\item \hypertarget{overview-text-ref-' + key + '}{' + text.strip() + '}'
+                     for key, text in entries)
+    main += '\n' + r'\section*{References}' + '\n' + r'\begin{enumerate}' + '\n' + refs + '\n' + r'\end{enumerate}'
+    def parse(text):
+        return json.loads(pandoc('-f', 'latex', '-t', 'json', data=text))
+    return parse(abstract.group(1)), parse(main)
+
 def plain(v):
     if isinstance(v, dict):
         t, c = v.get('t'), v.get('c')
@@ -782,6 +811,12 @@ def build(source, output, base, sha, math=True):
                         for k in overview['notes'])
         source_url = f'{UPSTREAM}/tree/{sha}/overview'
         version_url = f'{UPSTREAM}/commits/main/overview/{pdfname}'
+        tex_path = overview_dir/'overview.tex'
+        if tex_path.is_symlink() or not tex_path.is_file():
+            raise ValueError('Missing regular overview.tex for Overview web text.')
+        abstract_doc, overview_doc = overview_latex_documents(tex_path.read_text(encoding='utf-8'))
+        overview_abstract = rendered(abstract_doc, 'overview/overview.tex', 'overview-abstract-')
+        overview_text = rendered(overview_doc, 'overview/overview.tex', 'overview-text-')
         overview_body = (
             '<article class="note"><a class="back" href="'+ESC(base)+'">← All notes</a>'
             '<p class="eyebrow">Research overview</p>'
@@ -790,11 +825,13 @@ def build(source, output, base, sha, math=True):
             f'<p class="byline">First edition on {date_markup(overview["first_published"])} · '
             f'Revised on {date_markup(overview["current_version"])}</p>'
             f'<section class="prose" aria-labelledby="abstract-title"><h2 id="abstract-title">Abstract</h2>'
-            f'<p>{ESC(overview["abstract"])}</p></section>'
+            f'{overview_abstract}</section>'
             '<nav class="actions" aria-label="Overview resources">'
-            f'<a class="button" href="{ESC(pdfurl)}">Read PDF</a>'
+            '<a class="button" href="#overview-text">Read online</a>'
+            f'<a href="{ESC(pdfurl)}">Read PDF</a>'
             f'<a href="{ESC(source_url)}">Commit-pinned source ↗</a>'
             f'<a href="{ESC(version_url)}">Version history ↗</a></nav>'
+            f'<section class="prose" id="overview-text" aria-label="Full overview text">{overview_text}</section>'
             f'<section class="prose"><h2>Results discussed</h2><ol>{notes}</ol></section>'
             f'{citation_section()}</article>'
         )
