@@ -497,12 +497,10 @@ def build(source, output, base, sha, math=True):
             latex_title = pandoc('-f', 'json', '-t', 'latex', '--wrap=none',
                                  data=json.dumps(title_ast, ensure_ascii=False))
             latex_title = ' '.join(latex_title.split()).replace('ő', r'{\H{o}}')
-            locator = note.get('citation_locator', '')
-            rendered_locator = f', {locator}' if locator else ''
             escaped_author = re.sub(r'([&%$#_])', r'\\\1', note['note_author'])
-            bibtex += ',\n' + f'  note   = {{Section: {latex_title}, by {escaped_author}{rendered_locator}}}'
-            section = (f' Section: “<a href="{ESC(CANONICAL_BASE+note["href"])}">{note["tt"]}</a>,” '
-                       f'by {ESC(note["note_author"])}{ESC(rendered_locator)}.')
+            bibtex += ',\n' + f'  note   = {{Contribution: {latex_title}, by {escaped_author}}}'
+            section = (f' Contribution: “<a href="{ESC(CANONICAL_BASE+note["href"])}">{note["tt"]}</a>,” '
+                       f'by {ESC(note["note_author"])}.')
             if note.get('posted_by'):
                 section += f' Posted by {ESC(note["posted_by"])}.'
             guidance = ('Cite SLOP as the collection. Give the note title and, when relevant, '
@@ -512,8 +510,8 @@ def build(source, output, base, sha, math=True):
             guidance = ('Use this entry for the collection. When citing a particular result, '
                         'give the full note title and, where useful, the theorem number in the text.')
             if example:
-                guidance += (f' For example: Kravatskiy and Oseledets (2026), section “<a href="{ESC(CANONICAL_BASE+example["href"])}">'
-                             f'{ESC(example["title"])}</a>,” by {ESC(example.get("note_author", AUTHOR))}, Theorem 1.')
+                guidance += (f' For example: Kravatskiy and Oseledets (2026), contribution “<a href="{ESC(CANONICAL_BASE+example["href"])}">'
+                             f'{ESC(example["title"])}</a>,” by {ESC(example.get("note_author", AUTHOR))}.')
         bibtex += '\n}'
         return (
             '<section class="area prose" id="citation" aria-labelledby="citation-title">'
@@ -585,16 +583,10 @@ def build(source, output, base, sha, math=True):
         note_author = re.search(r'^Written by ([^\r\n]+)\.[ \t]*$', readme_text, re.M)
         e['posted_by'] = posted_by.group(1).strip() if posted_by else ''
         e['note_author'] = note_author.group(1).strip() if note_author else AUTHOR
-        cite_file = source/folder/'citation.json'
-        e['citation_locator'] = ''
-        if cite_file.is_file() and not cite_file.is_symlink():
-            citation = json.loads(cite_file.read_text(encoding='utf-8'))
-            if not isinstance(citation, dict) or set(citation) != {'locator'} or not isinstance(citation['locator'], str) or not re.fullmatch(r'[A-Za-z0-9., ()–-]{1,120}', citation['locator']):
-                raise ValueError(f'Invalid citation locator: {cite_file}')
-            e['citation_locator'] = citation['locator']
         series_credit = f'<p class="byline">Part of <a href="{ESC(CANONICAL_BASE)}">{ESC(SERIES_NAME)}</a></p>'
-        dot_credit = ('<p class="byline">Assisted by OpenAI Dot</p>'
-                      if re.search(r'^Assisted by OpenAI Dot\.[ \t]*$', readme_text, re.M) else '')
+        assistance = re.search(r'^Assisted by ([^\r\n]{1,160})\.[ \t]*$', readme_text, re.M)
+        dot_credit = (f'<p class="byline">Assisted by {ESC(assistance.group(1).strip())}</p>'
+                      if assistance else '')
         link=base+e['href']
         pdf=link+e['primary']
         origin=f'{UPSTREAM}/tree/{sha}/{folder}/'
@@ -644,7 +636,7 @@ def build(source, output, base, sha, math=True):
         date=f' · {ESC(e["date"])}' if e['date'] else ''
         body=(f'<article class="note"><a class="back" href="{ESC(base)}">← All notes</a>'
               f'<p class="eyebrow">{ESC(category)}</p><h1>{e["tt"]}</h1>'
-              f'<p class="byline">{ESC(e["note_author"])}{date}</p>{dot_credit}{series_credit}{classification(e["name"])}'
+              f'<p class="byline">{ESC(e["note_author"])}{date}</p>{series_credit}{dot_credit}{classification(e["name"])}'
               '<nav class="actions" aria-label="Note resources">'
               f'<a class="button" href="{ESC(pdf)}">Read {ESC(e["pdf_label"])}</a>'
               f'<a href="{ESC(origin)}">Commit-pinned source ↗</a>'
