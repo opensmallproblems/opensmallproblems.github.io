@@ -155,6 +155,8 @@
     "invariant-monotone-determinantal-coupling": 3,
     "jesmanowicz-conjecture": 4,
     "julien-tiling-complexity-cohomology": 3,
+    "kadets-riemann-limit-coincidence-ell1": 4,
+    "kadets-riemann-limit-convexity-c0": 4,
     "kasimatis-stein-equidissection-algebraicity": 3,
     "kelly-sadun-well-balanced-cohomology": 3,
     "kelmans-path-edge-deletion": 3,
@@ -302,6 +304,7 @@
     "weighted-sidon-sets": 2,
     "word-representable-obstructions": 5,
     "wreath-product-hamilton-decomposition": 3,
+    "yasufuku-three-blowup-gcd-inequalities": 3,
     "zalgaller-open-sphere-inspection": 4
   },
   "preprints": [
@@ -478,6 +481,8 @@
     "icosahedral-mobius-net": "2008",
     "invariant-monotone-determinantal-coupling": "2001",
     "julien-tiling-complexity-cohomology": "2016",
+    "kadets-riemann-limit-coincidence-ell1": "1988",
+    "kadets-riemann-limit-convexity-c0": "1987",
     "kasimatis-stein-equidissection-algebraicity": "1990",
     "kelly-sadun-well-balanced-cohomology": "2018",
     "kelmans-path-edge-deletion": "2009",
@@ -623,6 +628,7 @@
     "weighted-sidon-sets": "1990",
     "word-representable-obstructions": "2017",
     "wreath-product-hamilton-decomposition": "1987; printed 1990",
+    "yasufuku-three-blowup-gcd-inequalities": "2012",
     "zalgaller-open-sphere-inspection": "1992"
   },
   "wikipedia_questions": {
