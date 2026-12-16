@@ -340,7 +340,7 @@ def build(source, output, base, sha, math=True):
     kind_file = source/'result-types.json'
     result_types = (json.loads(kind_file.read_text(encoding='utf-8'))
                     if kind_file.is_file() and not kind_file.is_symlink() else {})
-    kinds = {'Proof', 'Refutation', 'Reduction', 'Reformulation', 'Case reduction', 'Proof via reduction', 'Restricted proof', 'Finite verification', 'Example', 'Counterexample'}
+    kinds = {'Proof', 'Refutation', 'Reduction', 'Reformulation', 'Case reduction', 'Proof via reduction', 'Restricted proof', 'Finite verification', 'Example', 'Counterexample', 'Bounds', 'Certified approximation'}
     if not isinstance(result_types, dict) or any(
             key not in slugs or not isinstance(val, str) or val not in kinds
             for key, val in result_types.items()):
@@ -353,11 +353,13 @@ def build(source, output, base, sha, math=True):
             for key, val in result_scopes.items()):
         raise ValueError('Invalid result scope in result-scopes.json.')
 
+    def result_badge(kind):
+        label = kind or 'Type pending review'
+        return f'<span class="result-kind" aria-label="Result type: {ESC(label)}">{ESC(label)}</span>'
+
     def classification(slug, *, include_scope=True):
         kind, limit = result_types.get(slug), result_scopes.get(slug)
-        if not kind:
-            return ''
-        label = f'<span class="result-kind" aria-label="Result type: {ESC(kind)}">{ESC(kind)}</span>'
+        label = result_badge(kind)
         if limit and include_scope:
             label += f'<span class="result-limit" aria-label="Scope: {ESC(limit)}">{ESC(limit)}</span>'
         return f'<div class="result-classification">{label}</div>'
@@ -562,6 +564,9 @@ def build(source, output, base, sha, math=True):
         e['problem_html']=md(e['problem'])
         e['problem_plain']=plain(ast(e['problem'])['blocks']) if e['problem'] else ''
         folder=e['path']
+        readme_text = (source/folder/'README.md').read_text(encoding='utf-8')
+        dot_credit = ('<p class="byline">Assisted by OpenAI Dot</p>'
+                      if re.search(r'^Assisted by OpenAI Dot\.[ \t]*$', readme_text, re.M) else '')
         link=base+e['href']
         pdf=link+e['primary']
         origin=f'{UPSTREAM}/tree/{sha}/{folder}/'
@@ -611,7 +616,7 @@ def build(source, output, base, sha, math=True):
         date=f' · {ESC(e["date"])}' if e['date'] else ''
         body=(f'<article class="note"><a class="back" href="{ESC(base)}">← All notes</a>'
               f'<p class="eyebrow">{ESC(category)}</p><h1>{e["tt"]}</h1>'
-              f'<p class="byline">{AUTHOR}{date}</p>{classification(e["name"])}'
+              f'<p class="byline">{AUTHOR}{date}</p>{dot_credit}{classification(e["name"])}'
               '<nav class="actions" aria-label="Note resources">'
               f'<a class="button" href="{ESC(pdf)}">Read {ESC(e["pdf_label"])}</a>'
               f'<a href="{ESC(origin)}">Commit-pinned source ↗</a>'
@@ -639,7 +644,7 @@ def build(source, output, base, sha, math=True):
     def area_key(name):
         return re.sub(r'[^a-z0-9]+', '-', name.casefold()).strip('-')
 
-    def record(slug, area, moment, date, title, question, answer, notes, side, search):
+    def record(slug, area, moment, date, title, question, answer, notes, side, search, kind):
         key = area_key(area)
         if not key or (key in area_by_name and area_by_name[key] != area):
             raise ValueError(f'Invalid or duplicate catalogue area key: {area}')
@@ -651,7 +656,7 @@ def build(source, output, base, sha, math=True):
         stamp = int(moment.timestamp()) if moment else 0
         records.append((stamp, f'<article id="{ESC(slug)}" class="entry" data-note data-area="{ESC(key)}" '
                         f'data-posted="{stamp}" data-significance="{rating}" data-search="{ESC(search)}">'
-                        f'<div class="entry-content"><h3>{title}</h3><div class="catalogue-meta">{date}'
+                        f'<div class="entry-content"><h3>{title}</h3><div class="catalogue-meta">{result_badge(kind)}{date}'
                         f'<button class="catalogue-topic" type="button" data-card-area="{ESC(key)}" '
                         f'aria-label="Filter by {ESC(area)}">{ESC(area)}</button>{stars}</div>'
                         f'<div class="entry-text">{labelled_card_text(question, "Question")}{labelled_card_text(answer, "Answer")}'
@@ -665,12 +670,12 @@ def build(source, output, base, sha, math=True):
         area = 'Probability and statistics' if e['support'] and e['path'].startswith('results/probability-and-statistics/') else e['area']
         moment=publications.get(e['path'].rstrip('/'))
         title=f'<a href="{ESC(base+e["href"])}">{e["tt"]}</a>'
-        side=classification(slug, include_scope=False)+lean_badge(slug,e['href'])+wikipedia_link(slug)
+        side=lean_badge(slug,e['href'])+wikipedia_link(slug)
         side+=(f'<a class="pdf-link" href="{ESC(base+e["href"]+e["primary"])}" '
                f'aria-label="Read {ESC(e["pdf_label"])}: {ESC(e["pdf_title"])}">{ESC(e["pdf_label"])} ↗</a>')
         card_scope = e['status_html'] or (md(result_scopes[slug]) if slug in result_scopes else '')
         record(slug,area,moment,posted_markup(moment),title,e['problem_html'],e['summary_html'],card_scope,
-               side,e['problem_plain'])
+               side,e['problem_plain'],result_types.get(slug))
 
     for preprint in config.get('preprints', []):
         slug=preprint['slug']
@@ -693,8 +698,7 @@ def build(source, output, base, sha, math=True):
         record(slug,preprint['area'],moment,date,
                f'<a href="{ESC(preprint["url"])}">{ESC(preprint_title)} ↗</a>',
                md(preprint['question']),md(preprint['answer']),md(preprint['scope']),
-               f'<span class="result-kind" aria-label="Result type: {ESC(kind)}">{ESC(kind)}</span>'
-               +preprint_lean+wikipedia_link(slug)+f'<a class="pdf-link" href="{ESC(preprint["pdf"])}">{ESC(label)} ↗</a>',preprint['title'])
+               preprint_lean+wikipedia_link(slug)+f'<a class="pdf-link" href="{ESC(preprint["pdf"])}">{ESC(label)} ↗</a>',preprint['title'],kind)
     cards=''.join(card for _, card in sorted(records, key=lambda r:r[0], reverse=True))
 
     overview_link = (f'<p class="byline"><a href="{ESC(overview_url)}">Read the research overview</a></p>'
@@ -781,6 +785,13 @@ def build(source, output, base, sha, math=True):
     catalogue_version=hashlib.sha256(catalogue_script).hexdigest()[:12]
     listing=('<section id="catalogue" class="catalogue" aria-labelledby="catalogue-title">'
              '<h2 id="catalogue-title">Results</h2>'
+             '<details class="significance-key"><summary>What the result labels mean</summary>'
+             '<p><strong>Proof</strong> settles the stated question; <strong>Proof via reduction</strong> does so using an established theorem. '
+             '<strong>Restricted proof</strong> covers only the class or range named on the card. '
+             '<strong>Refutation</strong> or <strong>Counterexample</strong> shows that the specified claim fails. '
+             '<strong>Reduction</strong> gives an implication but does not claim an unconditional solution. '
+             '<strong>Bounds</strong>, <strong>Certified approximation</strong>, and <strong>Finite verification</strong> report exactly those kinds of partial progress. '
+             'The scope and Lean verification are stated separately.</p></details>'
              '<p id="no-notes" class="catalogue-empty" hidden>No results match these filters.</p>'
              +cards+'</section>')
     save('index.html',page('OpenSmallProblems | Mathematical research notes',base,
