@@ -1,5 +1,6 @@
 {
   "ratings": {
+    "cabello-finite-rank-isometry": 4,
     "reflexivity12-counterexample": 4,
     "positive-idempotent-joint-spectral-radius": 4,
     "erdos-137-long-blocks": 4,
@@ -14,7 +15,7 @@
     "equilateral-triangle-max-volume-fold": 3,
     "fuglede-even-factor-projection": 3,
     "unit-square-max-volume-fold": 4,
-    "erdos-137-perfect-power-center": 3,
+    "erdos-137-perfect-power-center": 4,
     "uniform-squarefree-dynamical-primitive": 4,
     "borg-intersecting-triples": 4,
     "cm-lattes-eventual-instability": 3,
@@ -282,6 +283,7 @@
     "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains."
   },
   "question_years": {
+    "cabello-finite-rank-isometry": "1997",
     "reflexivity12-counterexample": "2007",
     "positive-idempotent-joint-spectral-radius": "2000",
     "erdos-137-long-blocks": "1982",
