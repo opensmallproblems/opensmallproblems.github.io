@@ -247,7 +247,8 @@
     "regular-hendecagon-volume-fold-bound": 4,
     "topp62-rectangle-volume-lower-bound": 4,
     "moree-zudilin-coefficient-asymptotics": 4,
-    "borg-strong-rank-four": 4
+    "borg-strong-rank-four": 4,
+    "erdos-oblath-factorial-powers": 4
   },
   "preprints": [
     {
@@ -516,7 +517,8 @@
     "regular-hendecagon-volume-fold-bound": "2007",
     "topp62-rectangle-volume-lower-bound": "2002",
     "moree-zudilin-coefficient-asymptotics": "2009",
-    "borg-strong-rank-four": "2013"
+    "borg-strong-rank-four": "2013",
+    "erdos-oblath-factorial-powers": 1937
   },
   "wikipedia_questions": {
     "gcd-matrix-multiples": "https://en.wikipedia.org/wiki/Behrend_sequence#History",
