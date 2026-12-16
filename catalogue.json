@@ -1,5 +1,7 @@
 {
   "ratings": {
+    "bondy-cycle-cover-rounding-gap": 3,
+    "bhattacharya-das-empty-heptagon-pseudoheptagon": 3,
     "hi-no-almost-transitive-renorming": 4,
     "asymptotically-hilbertian-almost-transitive": 4,
     "aichholzer-convex-heptagon-pseudoheptagon": 4,
@@ -290,6 +292,8 @@
     "strong-rudin-finite-extension": "Eventual equality would follow if the announced effective Mordell proof is confirmed; the finite gap remains."
   },
   "question_years": {
+    "bondy-cycle-cover-rounding-gap": 1990,
+    "bhattacharya-das-empty-heptagon-pseudoheptagon": 2010,
     "hi-no-almost-transitive-renorming": "2020",
     "asymptotically-hilbertian-almost-transitive": "2020",
     "aichholzer-convex-heptagon-pseudoheptagon": "2009",
